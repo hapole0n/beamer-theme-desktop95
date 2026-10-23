@@ -1,0 +1,149 @@
+% beamerthemeretro.sty — motyw „okna z początku lat 90.”
+% Pulpit, jedno okno na slajd (tytuł slajdu w pasku tytułu okna),
+% pasek zadań na dole: etykieta, postęp i numer slajdu.
+\ProvidesPackage{beamerthemeretro}[2026/10/23]
+
+\RequirePackage{fontspec}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+
+% ---------- czcionki (OFL, katalog fonts/) ----------
+% Spacja w IBM Plex Mono ma w TeX-u ~0,6 szerokości znaku; dla tabel ASCII
+% ustawiamy ją równą szerokości znaku (×1,661), w tekście ciągłym nieco szerzej niż domyślnie.
+\setsansfont{IBMPlexMono}[Path=fonts/,Extension=.ttf,WordSpace={1.3,0,0},
+  UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBold]
+\setmonofont{IBMPlexMono}[Path=fonts/,Extension=.ttf,WordSpace={1.661,0,0},
+  UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic]
+\newfontfamily\tightfont{IBMPlexMono}[Path=fonts/,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-SemiBold] % domyślne (węższe) spacje — długi tytuł
+\newfontfamily\pixelfont{VT323}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular]
+
+% ---------- kolory ----------
+\definecolor{rdesk}{HTML}{2F6F6F}   % pulpit
+\definecolor{rwin}{HTML}{C3C3C3}    % okno
+\definecolor{rface}{HTML}{DCDCDC}   % jaśniejsze pole
+\definecolor{rhi}{HTML}{FFFFFF}     % jasna krawędź
+\definecolor{rsh}{HTML}{6E6E6E}     % ciemna krawędź
+\definecolor{rdark}{HTML}{2A2A2A}   % najciemniejsza krawędź
+\definecolor{rbar}{HTML}{1C2F7A}    % pasek tytułu (granat)
+\definecolor{rink}{HTML}{111111}    % tekst
+\definecolor{racc}{HTML}{1C2F7A}    % akcent = granat
+\definecolor{rwarn}{HTML}{8A2B0E}   % drugi akcent (ciemna czerwień, kontrast > 7:1 na szarym)
+\definecolor{plyellow}{HTML}{F0B800}% żółty PL (tylko na ciemnym tle)
+% kolory obiektów w eksperymencie
+\definecolor{ored}{HTML}{D23C3C}\definecolor{oblue}{HTML}{2C62C9}
+\definecolor{ogreen}{HTML}{2E9A4E}\definecolor{oblack}{HTML}{151515}
+
+\setbeamercolor{normal text}{fg=rink,bg=rwin}
+\setbeamercolor{structure}{fg=racc}
+\setbeamercolor{alerted text}{fg=rwarn}
+\setbeamercolor{background canvas}{bg=rdesk}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{normal text}{size=\small}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\rule{0.45em}{0.45em}}}
+\setbeamertemplate{itemize subitem}{-}
+\setbeamertemplate{enumerate item}{[\insertenumlabel]}
+\setlength{\leftmargini}{1.4em}
+
+% ---------- geometria (papier 160×90 mm) ----------
+\def\retroTaskbar{7mm}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+
+% wypukła ramka 3D: \retrobevel{x0,y0}{x1,y1}
+\newcommand{\retrobevel}[2]{%
+  \draw[rhi,line width=1.2pt] ($(#1)+(0,0)$) |- ($(#2)$);
+  \draw[rdark,line width=1.2pt] ($(#1)$) -| ($(#2)$);}
+% wklęsła ramka (pole „wciśnięte”)
+\newcommand{\retrosunken}[2]{%
+  \draw[rsh,line width=1pt] ($(#1)$) |- ($(#2)$);
+  \draw[rhi,line width=1pt] ($(#1)$) -| ($(#2)$);}
+
+% ---------- tło: pulpit + okno ----------
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \useasboundingbox (0,0) rectangle (160,90);
+    \fill[rdesk] (0,0) rectangle (160,90);
+    % okno
+    \fill[rwin] (2.5,9.5) rectangle (157.5,87.5);
+    \draw[rhi,line width=1.2pt] (2.5,9.5) -- (2.5,87.5) -- (157.5,87.5);
+    \draw[rdark,line width=1.2pt] (157.5,87.5) -- (157.5,9.5) -- (2.5,9.5);
+    % pasek tytułu
+    \fill[rbar] (3.6,81.2) rectangle (156.4,86.4);
+    % przycisk menu okna (lewy)
+    \fill[rwin] (4.2,81.7) rectangle (8.4,85.9);
+    \fill[rsh] (5.0,83.5) rectangle (7.6,84.1);
+    % przyciski po prawej
+    \foreach \x/\up in {146.6/0,151.4/1}{%
+      \fill[rwin] (\x,81.7) rectangle (\x+4.2,85.9);
+      \draw[rhi,line width=0.6pt] (\x,81.7) -- (\x,85.9) -- (\x+4.2,85.9);
+      \draw[rsh,line width=0.6pt] (\x+4.2,85.9) -- (\x+4.2,81.7) -- (\x,81.7);
+      \ifnum\up=1 \fill[rink] (\x+1.0,82.9) -- (\x+3.2,82.9) -- (\x+2.1,84.8) -- cycle;
+      \else \fill[rink] (\x+1.0,84.8) -- (\x+3.2,84.8) -- (\x+2.1,82.9) -- cycle; \fi}
+  \end{tikzpicture}}
+
+% ---------- nagłówek: rezerwacja miejsca na pasek tytułu ----------
+\setbeamertemplate{headline}{\vbox to 11.5mm{\vfil}}
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,text=white,font=\bfseries\small,inner sep=0]
+      at ([xshift=11mm,yshift=-6.2mm]current page.north west) {\strut\insertframetitle};
+  \end{tikzpicture}\vspace*{-6mm}}
+
+% ---------- stopka = pasek zadań ----------
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \useasboundingbox (0,0) rectangle (160,13);
+    \fill[rwin] (0,0) rectangle (160,7);
+    \draw[rhi,line width=1pt] (0,7) -- (160,7);
+    % trzy przyciski z etykietami (jak otwarte programy na pasku zadań)
+    \foreach \lab/\xa/\xb in {PROSEMINARIUM/1.5/32,IZIwE/33.5/48,Kropyva/49.5/67}{%
+      \fill[rwin] (\xa,1.2) rectangle (\xb,5.8);
+      \draw[rhi,line width=0.8pt] (\xa,1.2) -- (\xa,5.8) -- (\xb,5.8);
+      \draw[rdark,line width=0.8pt] (\xb,5.8) -- (\xb,1.2) -- (\xa,1.2);
+      \node[font=\bfseries\scriptsize,text=rink,inner sep=0] at ({(\xa+\xb)/2},3.5) {\lab};}
+    % pole statusu: postęp + numer
+    \pgfmathtruncatemacro{\rtot}{max(\inserttotalframenumber,1)}
+    \pgfmathtruncatemacro{\rfill}{round(12*\insertframenumber/\rtot)}
+    \draw[rsh,line width=0.8pt] (108,1.2) |- (158.5,5.8);
+    \draw[rhi,line width=0.8pt] (108,1.2) -| (158.5,5.8);
+    \foreach \i in {1,...,12}{%
+      \ifnum\i>\rfill \draw[rsh,line width=0.4pt] (109.6+\i*2.6-2.6,2.2) rectangle ++(1.9,2.6);
+      \else \fill[rbar] (109.6+\i*2.6-2.6,2.2) rectangle ++(1.9,2.6); \fi}
+    \node[anchor=east,font=\scriptsize,text=rink,inner sep=0] at (157,3.5)
+      {\ifnum\insertframenumber<10 0\fi\insertframenumber/\ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber};
+  \end{tikzpicture}}
+
+% ---------- elementy pomocnicze ----------
+% pole „wciśnięte” (białe) na treść, np. tabele, logi
+\newenvironment{retrofield}[1][\linewidth]{%
+  \begin{tikzpicture}\node[fill=white,inner sep=5pt,text width=#1-12pt,align=left] (rf) \bgroup}{%
+  \egroup;\draw[rsh,line width=1pt] (rf.south west) |- (rf.north east);
+  \draw[rhi,line width=1pt] (rf.south west) -| (rf.north east);\end{tikzpicture}}
+
+% małe okno w oknie: \retrowindow{szerokość}{tytuł}{treść}
+\newcommand{\retrowindow}[3]{%
+  \begin{tikzpicture}[baseline=(current bounding box.north)]
+    \node[fill=rwin,inner sep=3pt,text width=#1,align=center] (rwbody)
+      {\hyphenpenalty=10000\rule{0pt}{5.6mm}\par #3};
+    \fill[rbar] ($(rwbody.north west)+(0.6mm,-0.6mm)$) rectangle ($(rwbody.north east)+(-0.6mm,-5.2mm)$);
+    \node[anchor=west,text=white,font=\bfseries\scriptsize,inner sep=0] at ($(rwbody.north west)+(2mm,-2.9mm)$) {#2};
+    \draw[rhi,line width=1pt] (rwbody.south west) |- (rwbody.north east);
+    \draw[rdark,line width=1pt] (rwbody.south west) -| (rwbody.north east);
+  \end{tikzpicture}}
+
+% bloki ASCII (fancyvrb): każda spacja = pusty box o szerokości jednego znaku,
+% żeby kolumny z | i +---+ trzymały się siatki
+\RequirePackage{fancyvrb}
+\renewcommand{\FancyVerbSpace}{\hbox to \fontcharwd\font`\M{}}
+\fvset{showspaces=true}
+
+% kursor blokowy
+\newcommand{\retrocursor}{\rule[-0.15em]{0.55em}{1em}}
+
+% styl schematów
+\tikzset{
+  rbox/.style={draw=rink,line width=0.6pt,fill=rface,align=center,font=\small,
+    inner sep=4pt,minimum height=11mm},
+  rboxacc/.style={rbox,draw=racc,line width=1.2pt,fill=white},
+  rarr/.style={-{Stealth[length=2.4mm]},line width=0.7pt,rink},
+}
