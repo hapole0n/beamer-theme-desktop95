@@ -1,70 +1,20 @@
-"""Pictures of the README: the banner with an editor and growing slides, a film through the example talk, the icons, the variants.
+"""Pictures of the README made from finished PDFs: a film through the example talk, the icons, the colour schemes.
 
-Needs the PDFs from examples/variants.sh and build/manual.pdf, poppler, Pillow and numpy. gifsicle makes the files smaller."""
+Needs the PDFs from examples/variants.sh, poppler and Pillow. The film on the first screen is made by make_film.py, the gallery by make_gallery.py."""
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "style"))
-import ikony
-import ikony2
-from okna import BLACK, GRAY, NAVY, WHITE, Box, Screen
+from okna import Screen
 
 OUT = ROOT / "docs" / "assets"
 BUILD = ROOT / "build"
-
-
-class Gif:
-    """Collects frames as one byte per pixel with a common palette of at most 256 exact colours."""
-
-    def __init__(self):
-        self.index: dict[int, int] = {}
-        self.frames: list[Image.Image] = []
-        self.ms: list[int] = []
-
-    def add(self, im: Image.Image, ms: int):
-        a = np.asarray(im.convert("RGB")).astype(np.uint32)
-        codes, inv = np.unique((a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2], return_inverse=True)
-        ids = np.array([self.index.setdefault(int(c), len(self.index)) for c in codes])
-        self.frames.append(Image.fromarray(ids[inv].reshape(a.shape[:2]).astype(np.uint8), "L"))
-        self.ms.append(ms)
-
-    def save(self, path: Path):
-        if len(self.index) > 256:
-            raise SystemExit(f"{path.name}: {len(self.index)} colours")
-        pal = [v for c in self.index for v in (c >> 16, (c >> 8) & 255, c & 255)]
-        ims = []
-        for f in self.frames:
-            p = Image.frombytes("P", f.size, f.tobytes())
-            p.putpalette(pal + [0] * (768 - len(pal)))
-            ims.append(p)
-        ims[0].save(path, save_all=True, append_images=ims[1:], duration=self.ms, loop=0, optimize=False, disposal=1)
-        if shutil.which("gifsicle"):
-            subprocess.run(["gifsicle", "-O3", "--batch", str(path)], check=True)
-
-
-def fixed_palette(desk=(0, 128, 128)) -> Image.Image:
-    """Colours of the theme and of the icons, and the steps between letters and their backgrounds."""
-    ink, white, face, navy = (0, 0, 0), (255, 255, 255), (192, 192, 192), (0, 0, 128)
-    cols = [ink, white, face, navy, desk, (223, 223, 223), (128, 128, 128), (255, 255, 225), (46, 230, 110), (255, 128, 0),
-            *{c[:3] for m in (ikony, ikony2) for c in vars(m).values() if isinstance(c, tuple) and len(c) == 4 and all(isinstance(v, int) for v in c)}]
-    for a, b in ((ink, white), (ink, face), (navy, white), (navy, face), (ink, (255, 128, 0)), (ink, (46, 230, 110)), (desk, white), ((200, 24, 24), face), ((16, 82, 206), white), ((200, 24, 24), white)):
-        cols += [tuple(round(x + (y - x) * k / 4) for x, y in zip(a, b)) for k in (1, 2, 3)]
-    cols = list(dict.fromkeys(cols))
-    p = Image.new("P", (1, 1))
-    p.putpalette([v for c in cols for v in c] + list(cols[0]) * (256 - len(cols)))
-    return p
-
-
-def flat(im: Image.Image) -> Image.Image:
-    return im.quantize(palette=fixed_palette(), dither=Image.Dither.NONE).convert("RGB")
 
 
 def slide(name: str, page: int, w: int) -> Image.Image:
@@ -76,65 +26,10 @@ def slide(name: str, page: int, w: int) -> Image.Image:
     return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 
 
-CODE = [
-    ("\\documentclass{beamer}", None), ("\\usetheme[menu]{desktop95}", None), ("\\title{How a car switches", None), ("       on a lamp}", None),
-    ("\\begin{frame}{Setup}", None), ("  \\titlepage", None), ("\\end{frame}", 1), ("\\begin{frame}{Two wires}", None), ("  \\begin{window}{wiring}", None),
-    ("\\end{frame}", 3), ("\\begin{terminal}{candump}", None), ("  (0.482) 210 [1] 00", None), ("\\end{terminal}", 5), ("\\begin{axis}[desktop95]", None), ("\\end{axis}", 7),
-    ("\\begin{dialog}[question]", None), ("  {Lamp}{Yes,No}", None), ("\\end{dialog}", 8), ("\\shutdown{It is now safe", None), ("  to ask questions.}", 13),
-]
-
-
-def banner():
-    base = Screen(840, 280)
-    c = base.window(10, 10, 292, 236, "desktop95", "slides", active=False, menu=["File", "Edit", "View", "Help"], status=["LaTeX", "v1.0.0"])
-    base.text(c.x + 14, c.y + 8, "desktop95", "h1", NAVY)
-    base.lines(c.x + 14, c.y + 54, ["Beamer slides that look", "like a computer from 1995."], "lead", BLACK, 19)
-    for i, (ic, t) in enumerate([("window", "every slide is a window"), ("info", "dialogs, terminals, charts"), ("folder", "47 pixel icons")]):
-        base.icon(ic, c.x + 14, c.y + 104 + i * 21, 16)
-        base.text(c.x + 38, c.y + 105 + i * 21, t, "ui")
-    pw = 262
-    gif = Gif()
-    pics = {p: flat(slide("teal", p, pw * 2)) for _, p in CODE if p}
-    ph = next(iter(pics.values())).height // 2
-    done, page = [], None
-
-    def frame(partial, cursor):
-        s = base.copy()
-        e = s.window(312, 10, 238, 236, "talk.tex", "notepad", active=True)
-        s.sunken(Box(e.x, e.y, e.w, e.h))
-        rows = (done + [partial])[-15:]
-        for i, r in enumerate(rows):
-            col = NAVY if r.lstrip().startswith("\\") else BLACK
-            s.text(e.x + 6, e.y + 5 + i * 14, r, "mono", col)
-        if cursor:
-            r = rows[-1]
-            x = e.x + 6 + s.width(r, "mono")
-            s.rect(Box(x, e.y + 5 + (len(rows) - 1) * 14, 7, 13), BLACK)
-        v = s.window(558, 30, pw + 14, ph + 51, "talk.pdf", "player", active=False, status=[f"slide {list(pics).index(page) + 1 if page else 0}", "XeLaTeX"])
-        box = Box(v.x + 1, v.y + 1, v.w - 2, v.h - 2)
-        s.sunken(box, GRAY)
-        s.taskbar([("slides", "desktop95"), ("notepad", "talk.tex"), ("player", "talk.pdf")], "26.12.2026", active=1)
-        big = s.big(2)
-        if page:
-            im = pics[page]
-            big.paste(im, (2 * (box.x + 2) , 2 * (box.y + 2)))
-        return big
-
-    for text, show in CODE:
-        for k in range(8, len(text) + 8, 8):
-            gif.add(frame(text[:k], True), 110)
-        done.append(text)
-        if show:
-            page = show
-            gif.add(frame("", False), 2600 if show == 13 else 1500)
-    gif.save(OUT / "banner.gif")
-
-
 def through():
-    gif = Gif()
-    for p in range(1, 14):
-        gif.add(flat(slide("teal", p, 840)), 700 if p in (9, 10) else 1700)
-    gif.save(OUT / "talk.gif")
+    """Every page of the example talk, 1280 pixels wide, without loss."""
+    ims = [slide("teal", p, 1280) for p in range(1, 14)]
+    ims[0].save(OUT / "talk.webp", save_all=True, append_images=ims[1:], duration=[900 if p in (9, 10) else 2200 for p in range(1, 14)], loop=0, lossless=True, quality=80, method=5)
 
 
 def icons():
@@ -149,19 +44,19 @@ def icons():
 
 
 def variants():
-    w = 412
-    cards = [("teal", 3), ("dark", 5), ("plum", 7), ("dark", 7)]
-    ims = [slide(n, p, w * 2) for n, p in cards]
+    """The four schemes, two by two, a different slide in each."""
+    w = 824
+    ims = [slide(n, p, w) for n, p in (("teal", 3), ("plum", 7), ("dark", 5), ("amber", 8))]
     h = ims[0].height
-    sheet = Image.new("RGB", (2 * w * 2 + 16, 2 * h + 16), WHITE)
+    sheet = Image.new("RGB", (2 * w + 16, 2 * h + 16), "white")
     for i, im in enumerate(ims):
-        sheet.paste(im, ((i % 2) * (w * 2 + 16), (i // 2) * (h + 16)))
-    sheet.quantize(200, method=Image.MEDIANCUT, dither=Image.Dither.NONE).save(OUT / "variants.png")
+        sheet.paste(im, ((i % 2) * (w + 16), (i // 2) * (h + 16)))
+    sheet.save(OUT / "variants.png", optimize=True)
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in sys.argv[1:] or ["banner", "through", "icons", "variants"]:
+    for name in sys.argv[1:] or ["through", "icons", "variants"]:
         globals()[name]()
         print(name)
     for f in sorted(OUT.iterdir()):
