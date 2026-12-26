@@ -156,7 +156,7 @@ def fib(n):
 
 ![All 53 icons with their names](docs/assets/icons.png)
 
-I drew the icons as 32 by 32 pixels in [tools/style](tools/style). `tools/make_icons.py` joins equal pixels into rectangles and writes them as one fill per colour, so a slide with fifty icons still compiles quickly and stays sharp at any size.
+The icons are drawn as 32 by 32 pixels in [tools/style](tools/style). `tools/make_icons.py` joins equal pixels into rectangles and writes them as one fill per colour, so a slide with fifty icons still compiles quickly and stays sharp at any size.
 
 ## Colours and options
 
@@ -230,7 +230,7 @@ tests/        tests
 coursework/   the first version from October 2026
 ```
 
-I made the first version for the talk about the topic of my master's thesis. The files in `coursework/` were put into git in December 2026, each commit carries the date of its file. Everything else carries the day on which it was written.
+The first version was made for the talk about the topic of my master's thesis. The files in `coursework/` were put into git in December 2026, each commit carries the date of its file. Everything else carries the day on which it was written.
 
 ## Limits
 
