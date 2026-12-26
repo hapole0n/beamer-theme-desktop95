@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  slides:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: TeX
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends texlive-xetex texlive-luatex texlive-latex-extra texlive-pictures texlive-fonts-recommended lmodern poppler-utils
+      - run: pip install pytest pillow ruff
+      - run: ruff check --line-length 180 tools/make_icons.py tools/make_assets.py tests
+      - run: python -m pytest -q tests
+      - name: Example slides
+        run: sh examples/variants.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: slides
+          path: build/*.pdf
