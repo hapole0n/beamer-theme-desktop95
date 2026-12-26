@@ -8,7 +8,7 @@
 
 # desktop95
 
-Motyw do beamera, w którym prezentacja wygląda jak pulpit komputera z połowy lat dziewięćdziesiątych. Każdy slajd jest oknem z paskiem tytułu, pasek zadań na dole pokazuje postęp, bloki są małymi oknami, a ostrzeżenia komunikatami ze znakiem. Działa w XeLaTeX-u, LuaLaTeX-u i pdfLaTeX-u, ma cztery zestawy kolorów i 53 ikony z pikseli.
+Motyw do beamera, w którym prezentacja wygląda jak pulpit komputera z połowy lat dziewięćdziesiątych. Każdy slajd jest oknem z paskiem tytułu, pasek zadań na dole pokazuje postęp, bloki są małymi oknami, a ostrzeżenia komunikatami ze znakiem. Ma cztery zestawy kolorów i 53 ikony z pikseli. Po każdym pushu CI kompiluje go w XeLaTeX-u, LuaLaTeX-u i pdfLaTeX-u.
 
 Na filmie powstaje plik [examples/cebularz.tex](examples/cebularz.tex) ([PDF](docs/cebularz.pdf)), krótka prezentacja o cebularzu. Każdy slajd po prawej to strona, którą XeLaTeX zrobił z tekstu wpisanego do tej chwili.
 
@@ -20,7 +20,7 @@ cd beamer-theme-desktop95
 TEXINPUTS=.:tex//: xelatex examples/cebularz.tex
 ```
 
-Ostatni wiersz trzeba uruchomić dwa razy, wtedy zgadza się menu i liczba slajdów. Do własnej prezentacji skopiuj `tex/` i `fonts/` obok swojego pliku i zacznij od tego:
+Ostatni wiersz trzeba uruchomić dwa razy, wtedy zgadza się menu i liczba slajdów. Do własnej prezentacji skopiuj `tex/` i `fonts/` obok swojego pliku, zacznij od tego i skompiluj tym samym wierszem:
 
 ```latex
 \documentclass[aspectratio=169]{beamer}
@@ -34,7 +34,7 @@ Ostatni wiersz trzeba uruchomić dwa razy, wtedy zgadza się menu i liczba slajd
 \end{document}
 ```
 
-**Overleaf:** `python tools/make_zip.py` zapisuje `build/desktop95-overleaf.zip`. Prześlij go jako nowy projekt i wybierz kompilator XeLaTeX. Pliki stylu leżą obok `main.tex`, więc nie trzeba ustawiać ścieżek. Testy rozpakowują to archiwum do pustego folderu i kompilują w trzech silnikach. Na samym Overleafie jeszcze tego nie sprawdziłem.
+**Overleaf:** `python tools/make_zip.py` zapisuje `build/desktop95-overleaf.zip`. Prześlij go jako nowy projekt i wybierz kompilator XeLaTeX. Pliki stylu leżą obok `main.tex`, więc nie trzeba ustawiać ścieżek. Testy rozpakowują to archiwum do pustego folderu i kompilują je tam w każdym silniku, jaki znajdą. Na samym Overleafie jeszcze tego nie sprawdziłem.
 
 ## Dłuższa prezentacja
 
@@ -44,11 +44,9 @@ Plik [examples/demo.tex](examples/demo.tex) ([PDF](docs/demo.pdf)) używa wszyst
 
 ## Galeria
 
-Obrazki powstają z kodu, który stoi obok nich: [tools/make_gallery.py](tools/make_gallery.py) czyta bloki z tej strony i je kompiluje.
+Każdy obrazek powstaje z kodu, który stoi nad nim: [tools/make_gallery.py](tools/make_gallery.py) czyta bloki z tej strony i je kompiluje.
 
-<table>
-<tr><td>
-
+### Okno i pole
 <!-- gallery: window -->
 ```latex
 \begin{window}{Any title}
@@ -59,9 +57,9 @@ Obrazki powstają z kodu, który stoi obok nich: [tools/make_gallery.py](tools/m
 \end{window}
 ```
 
-</td><td><img src="docs/assets/gallery/window.png" width="400" alt="Małe okno z białym polem"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/window.png" width="400" alt="Małe okno z białym polem">
 
+### Terminal
 <!-- gallery: terminal -->
 ```latex
 \begin{terminal}{candump vcan0}
@@ -70,9 +68,9 @@ Obrazki powstają z kodu, który stoi obok nich: [tools/make_gallery.py](tools/m
 \end{terminal}
 ```
 
-</td><td><img src="docs/assets/gallery/terminal.png" width="400" alt="Czarne okno z zielonymi literami z pikseli"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/terminal.png" width="400" alt="Czarne okno z zielonymi literami z pikseli">
 
+### Notatnik z kodem
 <!-- gallery: notepad -->
 ```latex
 \begin{notepad}{fib.py}
@@ -86,9 +84,9 @@ def fib(n):
 \end{notepad}
 ```
 
-</td><td><img src="docs/assets/gallery/notepad.png" width="400" alt="Białe okno z programem w Pythonie"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/notepad.png" width="400" alt="Białe okno z programem w Pythonie">
 
+### Komunikaty
 <!-- gallery: messages -->
 ```latex
 \begin{alertblock}{Battery}
@@ -99,9 +97,9 @@ def fib(n):
 \end{exampleblock}
 ```
 
-</td><td><img src="docs/assets/gallery/messages.png" width="400" alt="Dwa komunikaty, jeden ze znakiem ostrzeżenia, drugi ze znakiem informacji"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/messages.png" width="400" alt="Dwa komunikaty, jeden ze znakiem ostrzeżenia, drugi ze znakiem informacji">
 
+### Pytanie
 <!-- gallery: dialog -->
 ```latex
 \begin{dialog}[question]
@@ -110,9 +108,9 @@ def fib(n):
 \end{dialog}
 ```
 
-</td><td><img src="docs/assets/gallery/dialog.png" width="400" alt="Pytanie z trzema przyciskami"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/dialog.png" width="400" alt="Pytanie z trzema przyciskami">
 
+### Przyciski i pola wyboru
 <!-- gallery: controls -->
 ```latex
 \checked Tests \quad
@@ -123,9 +121,9 @@ def fib(n):
 \menupath{Start,Programs,Lamp}
 ```
 
-</td><td><img src="docs/assets/gallery/controls.png" width="400" alt="Pola wyboru, pasek postępu, przyciski, ścieżka w menu"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/controls.png" width="400" alt="Pola wyboru, pasek postępu, przyciski, ścieżka w menu">
 
+### Wykres
 <!-- gallery: chart -->
 ```latex
 \begin{tikzpicture}
@@ -140,9 +138,9 @@ def fib(n):
 \end{tikzpicture}
 ```
 
-</td><td><img src="docs/assets/gallery/chart.png" width="400" alt="Wykres z pgfplots"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/chart.png" width="400" alt="Wykres z pgfplots">
 
+### Ikony
 <!-- gallery: icons -->
 ```latex
 \desktopicon[black]{robot}{robot}
@@ -152,10 +150,9 @@ def fib(n):
 \pixelicon[16]{lamp}
 ```
 
-</td><td><img src="docs/assets/gallery/icons.png" width="400" alt="Ikony w trzech rozmiarach"></td></tr>
-</table>
+<img src="docs/assets/gallery/icons.png" width="400" alt="Ikony w trzech rozmiarach">
 
-`\windowicon{scope}` ustawia ikonę na pasku tytułu, a `\titleicon{bcm}` dużą ikonę na pierwszym slajdzie. Oto wszystkie 53:
+`\windowicon{scope}` ustawia ikonę na pasku tytułu, a `\titleicon{bcm}` dużą ikonę na pierwszym slajdzie. Oto wszystkie 53, ich nazwy są w `\allpixelicons`:
 
 ![Wszystkie 53 ikony z nazwami](docs/assets/icons.png)
 
@@ -176,7 +173,7 @@ Ikony narysowałem w siatce 32 na 32 piksele, są w [tools/style](tools/style). 
 | `bar=<kolor>` | z zestawu | kolor pasków tytułu i wyróżnień |
 | `fontpath=<folder/>` | `fonts/` | miejsce z plikami czcionek |
 
-Zestaw można zmienić w środku prezentacji, można też dodać własny. Kolory, których nie wymienisz, zostają takie, jakie były:
+Zestaw można zmienić w środku prezentacji, można też dodać własny. Kolory, których nie wymienisz, są z zestawu `teal`:
 
 ```latex
 \dnfusescheme{dark}
@@ -209,15 +206,17 @@ Okna, przyciski, pola i pasek zadań korzystają z tego jednego makra, zmieniaj�
 | 1.0.0: czerwony i zielony tekst na szarym oknie miał kontrast 3,2 i 2,8 | ciemniejsza czerwień i zieleń, co najmniej 4,5 |
 | 1.0.0: czarne znaki na ciemnych przyciskach w wariancie ciemnym | znaki mają kolor tekstu |
 | 1.0.0: pierwszy przycisk komunikatu mógł dotykać dużego znaku | przyciski stoją pośrodku tekstu |
+| szkic 1.1.0: po zmianie zestawu w środku prezentacji zwykły tekst miał stary kolor, bo beamer ustawia go tylko raz | zestaw ustawia go ponownie, a test odczytuje kolor pojedynczych słów |
+| 1.0.0: testy pomijały silnik, który nie działał, i nic o tym nie mówiły | podsumowanie wymienia pominięty silnik, a w CI jego brak jest błędem |
 
 ## Testy
 
 ```sh
 pip install pytest pillow
-python -m pytest tests
+python -m pytest -rs tests
 ```
 
-Do testów potrzebne są TeX Live i poppler. Szablon i archiwum dla Overleafa kompilują się w każdym silniku, jaki testy znajdą, a przykładowe prezentacje, instrukcja i galeria w XeLaTeX-u. Testy szukają błędów i wystających ramek, liczą strony, sprawdzają osadzenie czcionek i odczytują kolory wybranych punktów na slajdach.
+Do testów potrzebne są TeX Live i poppler. Szablon, archiwum dla Overleafa i prezentacja, która zmienia zestaw kolorów, kompilują się w każdym silniku, jaki testy znajdą, a przykładowe prezentacje, instrukcja i galeria w XeLaTeX-u. Testy szukają błędów i wystających ramek, liczą strony, sprawdzają osadzenie czcionek i odczytują kolory punktów i słów na slajdach. Silnik, który nie działa na danym komputerze, jest pomijany i wymieniony w podsumowaniu. CI wymaga wszystkich trzech.
 
 ## Pliki
 
@@ -238,7 +237,8 @@ Pierwszą wersję zrobiłem na prezentację tematu pracy magisterskiej. Pliki z 
 - Czcionki wczytują się z folderu obok prezentacji. Po instalacji w drzewie TeX trzeba ustawić `fontpath`.
 - W pdfLaTeX-u zamiast czcionek z folderu są Helvetica i Courier.
 - Menu pokazuje tylko sekcje. Podsekcje są w spisie treści.
-- Tytuł slajdu ma jeden wiersz. Powyżej około 100 znaków nadal ucinają go przyciski okna.
+- Tytuł slajdu ma jeden wiersz. Mieści się w nim około 100 znaków w 16:9 i około 75 w 4:3, resztę ucinają przyciski okna.
+- Pasek zadań ucina długi tytuł prezentacji. `\title[krótki]{długi}` daje mu osobny tekst.
 
 ## Licencja
 

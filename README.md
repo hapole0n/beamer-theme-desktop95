@@ -8,7 +8,7 @@
 
 # desktop95
 
-A beamer theme that looks like a computer desktop from the middle of the nineties. Every slide is a window with a title bar, the task bar at the bottom shows how far you are, blocks are small windows and alerts are messages with a sign. It works with XeLaTeX, LuaLaTeX and pdfLaTeX, has four colour schemes and 53 pixel icons.
+A beamer theme that looks like a computer desktop from the middle of the nineties. Every slide is a window with a title bar, the task bar at the bottom shows how far you are, blocks are small windows and alerts are messages with a sign. It has four colour schemes and 53 pixel icons. On every push CI compiles it with XeLaTeX, LuaLaTeX and pdfLaTeX.
 
 The file in the film is [examples/cebularz.tex](examples/cebularz.tex) ([PDF](docs/cebularz.pdf)), a short talk about a flat bread from Lublin. Each slide on the right is a page that XeLaTeX made from the text typed up to that moment.
 
@@ -20,7 +20,7 @@ cd beamer-theme-desktop95
 TEXINPUTS=.:tex//: xelatex examples/cebularz.tex
 ```
 
-Run the last line twice, then the menu and the number of slides are right. For your own talk copy `tex/` and `fonts/` next to your file and start with this:
+Run the last line twice, then the menu and the number of slides are right. For your own talk copy `tex/` and `fonts/` next to your file, start with this and compile it with the same line:
 
 ```latex
 \documentclass[aspectratio=169]{beamer}
@@ -34,7 +34,7 @@ Run the last line twice, then the menu and the number of slides are right. For y
 \end{document}
 ```
 
-**Overleaf:** `python tools/make_zip.py` writes `build/desktop95-overleaf.zip`. Upload it as a new project and choose XeLaTeX as the compiler. The style files lie beside `main.tex`, so there are no paths to set. The tests unpack this archive into an empty folder and compile it with three engines. On Overleaf itself I have not tried it yet.
+**Overleaf:** `python tools/make_zip.py` writes `build/desktop95-overleaf.zip`. Upload it as a new project and choose XeLaTeX as the compiler. The style files lie beside `main.tex`, so there are no paths to set. The tests unpack this archive into an empty folder and compile it there with every engine they find. On Overleaf itself I have not tried it yet.
 
 ## A longer talk
 
@@ -44,11 +44,9 @@ Run the last line twice, then the menu and the number of slides are right. For y
 
 ## Gallery
 
-The pictures are made from the code beside them: [tools/make_gallery.py](tools/make_gallery.py) reads the blocks from this page and compiles them.
+Each picture is made from the code above it: [tools/make_gallery.py](tools/make_gallery.py) reads the blocks from this page and compiles them.
 
-<table>
-<tr><td>
-
+### Window and field
 <!-- gallery: window -->
 ```latex
 \begin{window}{Any title}
@@ -59,9 +57,9 @@ The pictures are made from the code beside them: [tools/make_gallery.py](tools/m
 \end{window}
 ```
 
-</td><td><img src="docs/assets/gallery/window.png" width="400" alt="Small window with a white field in it"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/window.png" width="400" alt="Small window with a white field in it">
 
+### Terminal
 <!-- gallery: terminal -->
 ```latex
 \begin{terminal}{candump vcan0}
@@ -70,9 +68,9 @@ The pictures are made from the code beside them: [tools/make_gallery.py](tools/m
 \end{terminal}
 ```
 
-</td><td><img src="docs/assets/gallery/terminal.png" width="400" alt="Black window with green pixel letters"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/terminal.png" width="400" alt="Black window with green pixel letters">
 
+### Notepad with a listing
 <!-- gallery: notepad -->
 ```latex
 \begin{notepad}{fib.py}
@@ -86,9 +84,9 @@ def fib(n):
 \end{notepad}
 ```
 
-</td><td><img src="docs/assets/gallery/notepad.png" width="400" alt="White window with a program in Python"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/notepad.png" width="400" alt="White window with a program in Python">
 
+### Messages
 <!-- gallery: messages -->
 ```latex
 \begin{alertblock}{Battery}
@@ -99,9 +97,9 @@ def fib(n):
 \end{exampleblock}
 ```
 
-</td><td><img src="docs/assets/gallery/messages.png" width="400" alt="Two messages, one with a warning sign, one with an information sign"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/messages.png" width="400" alt="Two messages, one with a warning sign, one with an information sign">
 
+### Dialog
 <!-- gallery: dialog -->
 ```latex
 \begin{dialog}[question]
@@ -110,9 +108,9 @@ def fib(n):
 \end{dialog}
 ```
 
-</td><td><img src="docs/assets/gallery/dialog.png" width="400" alt="Question with three buttons"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/dialog.png" width="400" alt="Question with three buttons">
 
+### Controls
 <!-- gallery: controls -->
 ```latex
 \checked Tests \quad
@@ -123,9 +121,9 @@ def fib(n):
 \menupath{Start,Programs,Lamp}
 ```
 
-</td><td><img src="docs/assets/gallery/controls.png" width="400" alt="Check boxes, progress bar, buttons, path in a menu"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/controls.png" width="400" alt="Check boxes, progress bar, buttons, path in a menu">
 
+### Chart
 <!-- gallery: chart -->
 ```latex
 \begin{tikzpicture}
@@ -140,9 +138,9 @@ def fib(n):
 \end{tikzpicture}
 ```
 
-</td><td><img src="docs/assets/gallery/chart.png" width="400" alt="Chart made with pgfplots"></td></tr>
-<tr><td>
+<img src="docs/assets/gallery/chart.png" width="400" alt="Chart made with pgfplots">
 
+### Icons
 <!-- gallery: icons -->
 ```latex
 \desktopicon[black]{robot}{robot}
@@ -152,10 +150,9 @@ def fib(n):
 \pixelicon[16]{lamp}
 ```
 
-</td><td><img src="docs/assets/gallery/icons.png" width="400" alt="Icons in three sizes, two of them with labels"></td></tr>
-</table>
+<img src="docs/assets/gallery/icons.png" width="400" alt="Icons in three sizes, two of them with labels">
 
-`\windowicon{scope}` sets the icon in the title bar, `\titleicon{bcm}` the big one on the first slide. These are all 53:
+`\windowicon{scope}` sets the icon in the title bar, `\titleicon{bcm}` the big one on the first slide. These are all 53, their names are in `\allpixelicons`:
 
 ![All 53 icons with their names](docs/assets/icons.png)
 
@@ -176,7 +173,7 @@ I drew the icons as 32 by 32 pixels in [tools/style](tools/style). `tools/make_i
 | `bar=<colour>` | from the scheme | colour of the title bars and of the accents |
 | `fontpath=<folder/>` | `fonts/` | where the font files are |
 
-A scheme can change in the middle of a talk, and you can add your own. Colours that you do not name stay as they were:
+A scheme can change in the middle of a talk, and you can add your own. Colours that you do not name are taken from `teal`:
 
 ```latex
 \dnfusescheme{dark}
@@ -209,15 +206,17 @@ Windows, buttons, fields and the task bar all use this one macro with different 
 | 1.0.0: red and green text on grey windows had a contrast of 3.2 and 2.8 | darker red and green, at least 4.5 |
 | 1.0.0: black signs on dark buttons in the dark variant | the signs have the colour of the text |
 | 1.0.0: the first button of a dialog could touch the big sign | buttons stand in the middle of the text |
+| draft of 1.1.0: after a change of the scheme in the middle of a talk plain text kept its old colour, because beamer sets it only once | the scheme sets it again, a test reads the colour of single words |
+| 1.0.0: the tests left out an engine that did not work and said nothing | the summary names a skipped engine, in CI a missing one is an error |
 
 ## Tests
 
 ```sh
 pip install pytest pillow
-python -m pytest tests
+python -m pytest -rs tests
 ```
 
-The tests need TeX Live and poppler. They compile the template and the archive for Overleaf with every engine they find, and the example talks, the manual and the gallery with XeLaTeX. They look for errors and overfull boxes, count the pages, check that the fonts are embedded and read the colours of single points on the slides.
+The tests need TeX Live and poppler. They compile the template, the archive for Overleaf and a talk that changes its scheme with every engine they find, and the example talks, the manual and the gallery with XeLaTeX. They look for errors and overfull boxes, count the pages, check that the fonts are embedded and read the colours of points and words on the slides. An engine that does not work on your computer is skipped and named in the summary. CI needs all three.
 
 ## Structure
 
@@ -238,7 +237,8 @@ I made the first version for the talk about the topic of my master's thesis. The
 - The fonts are loaded from a folder next to the talk. If you install the theme in a TeX tree, set `fontpath`.
 - pdfLaTeX uses Helvetica and Courier in place of the fonts from the folder.
 - The menu shows sections only. Subsections appear in the table of contents.
-- A title has one line. Above about 100 characters it is still cut by the buttons.
+- The title of a slide has one line. There is room for about 100 characters in 16:9 and about 75 in 4:3, the buttons cut the rest.
+- The task bar cuts a long title of the talk. `\title[short]{long}` gives the task bar its own text.
 
 ## Licence
 
