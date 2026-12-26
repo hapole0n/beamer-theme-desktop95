@@ -15,11 +15,18 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends texlive-xetex texlive-luatex texlive-latex-extra texlive-pictures texlive-fonts-recommended lmodern poppler-utils
       - run: pip install pytest pillow ruff
-      - run: ruff check --line-length 180 tools/make_icons.py tools/make_assets.py tests
-      - run: python -m pytest -q tests
-      - name: Example slides
-        run: sh examples/variants.sh
+      - run: ruff check --line-length 180 tools/make_*.py tests
+      - name: Tests, an engine that does not work is an error here
+        run: python -m pytest -q -rs tests
+        env:
+          ENGINES_REQUIRED: xelatex,lualatex,pdflatex
+      - name: Archive for Overleaf and example slides
+        run: |
+          python tools/make_zip.py
+          sh examples/variants.sh
       - uses: actions/upload-artifact@v5
         with:
           name: slides
-          path: build/*.pdf
+          path: |
+            build/*.pdf
+            build/desktop95-overleaf.zip

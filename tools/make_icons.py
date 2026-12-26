@@ -9,7 +9,8 @@ sys.path.insert(0, str(ROOT / "tools" / "style"))
 from ikony import ICONS, icon
 from ikony2 import ICONS2
 
-NAMES = [n for n in [*ICONS, *ICONS2] if n not in {"cebularz", "camera_photo"}]
+NAMES = [n for n in [*ICONS, *ICONS2] if n != "camera_photo"]
+NEW = {"cebularz", "humanoid", "capybara", "cup", "moon", "clock"}  # not in \pixelicons, so a slide that prints this list looks as in 1.0.0
 
 
 def rectangles(im):
@@ -41,7 +42,7 @@ def macro(name, size):
 
 def main():
     head = r"""% Pixel icons, drawn by tools/make_icons.py. Use: \pixelicon[size in pixels]{name}
-\ProvidesPackage{desktop95icons}[2026/12/26 v1.0.0 pixel icons]
+\ProvidesPackage{desktop95icons}[2026/12/26 v1.1.0 pixel icons]
 \RequirePackage{pgf,etoolbox}
 \providecommand{\dnfpx}{0.35mm}
 \def\dnf@c#1#2#3{\pgfsys@color@rgb@fill{#1}{#2}{#3}}
@@ -57,7 +58,7 @@ def main():
   \csname dnf@icon@#2@\dnf@grid\endcsname
   \pgfsys@endscope\pgfsys@endpicture\hss}}}%
   \endgroup}
-\newcommand{\pixelicons}{""" + ",".join(NAMES) + "}\n"
+\newcommand{\pixelicons}{""" + ",".join(n for n in NAMES if n not in NEW) + "}\n\\newcommand{\\allpixelicons}{" + ",".join(NAMES) + "}\n"
     head += "\n".join(f"\\@namedef{{dnf@icon@{n}}}{{}}" for n in NAMES) + "\n"
     text = head + "\n".join(macro(n, s) for n in NAMES for s in (32, 16)) + "\n"
     out = ROOT / "tex" / "desktop95icons.sty"

@@ -1,5 +1,5 @@
 % Desktop, one window per slide, task bar.
-\ProvidesPackage{beamerouterthemedesktop95}[2026/12/26 v1.0.0 desktop95 windows and task bar]
+\ProvidesPackage{beamerouterthemedesktop95}[2026/12/26 v1.1.0 desktop95 windows and task bar]
 \RequirePackage{tikz}
 \usetikzlibrary{calc}
 
@@ -7,7 +7,7 @@
 \newlength{\dnfpx}\setlength{\dnfpx}{0.35mm}
 \newlength{\dnfbarheight}\setlength{\dnfbarheight}{8.2mm}
 \newlength{\dnftitleheight}\setlength{\dnftitleheight}{5.6mm}
-\newlength{\dnfmenuheight}\setlength{\dnfmenuheight}{5.4mm}
+\newlength{\dnfmenuheight}\setlength{\dnfmenuheight}{6.4mm}
 \newlength{\dnfmargin}\setlength{\dnfmargin}{2.8mm}
 
 % one line of an edge: {x0,y0}{x1,y1}{colour top left}{colour bottom right}
@@ -24,9 +24,9 @@
 \newcommand{\dnfthin}[3][dnfface]{\fill[#1] (#2) rectangle (#3);\dnfline{#2}{#3}{dnfshadow}{dnfwhite}}
 
 % signs of the three buttons of a window, on a grid of 16 by 14 pixels
-\@namedef{dnf@glyph@close}{\foreach \i in {0,...,6}{\fill[dnfblack] (4+\i,10-\i) rectangle ++(2,1);\fill[dnfblack] (10-\i,10-\i) rectangle ++(2,1);}}
-\@namedef{dnf@glyph@max}{\fill[dnfblack] (3,3) rectangle (12,12);\fill[dnfface] (4,4) rectangle (11,10);}
-\@namedef{dnf@glyph@min}{\fill[dnfblack] (4,3) rectangle (10,5);}
+\@namedef{dnf@glyph@close}{\foreach \i in {0,...,6}{\fill[dnfink] (4+\i,10-\i) rectangle ++(2,1);\fill[dnfink] (10-\i,10-\i) rectangle ++(2,1);}}
+\@namedef{dnf@glyph@max}{\fill[dnfink] (3,3) rectangle (12,12);\fill[dnfface] (4,4) rectangle (11,10);}
+\@namedef{dnf@glyph@min}{\fill[dnfink] (4,3) rectangle (10,5);}
 
 % ---- the parts of the screen ----
 \newif\ifdnf@taskbar\dnf@taskbartrue
@@ -40,6 +40,11 @@
 \providecommand{\pixelicon}[2][16]{}
 \newcommand{\dnf@safeicon}[2][16]{\ifcsname dnf@icon@#2\endcsname\pixelicon[#1]{#2}\fi}
 
+% text that is wider than its place gets smaller letters, down to 5/8 of their size
+\newsavebox{\dnf@fitbox}
+\newcommand{\dnf@fit}[2]{\sbox\dnf@fitbox{#2}\ifdim\wd\dnf@fitbox>\dimexpr#1\relax%
+  \ifdim\dimexpr\wd\dnf@fitbox*5/8\relax>\dimexpr#1\relax\scalebox{0.625}{\usebox\dnf@fitbox}\else\resizebox{#1}{!}{\usebox\dnf@fitbox}\fi\else\usebox\dnf@fitbox\fi}
+
 \newcommand{\dnf@window}{% the window of the slide
   \coordinate (sw) at (\dnfmargin,\dnf@bottom);
   \coordinate (ne) at (\paperwidth-\dnfmargin,\paperheight-0.75\dnfmargin);
@@ -48,9 +53,13 @@
   \fill[dnfbar] let \p1=(sw),\p2=(tne) in (\x1+3\dnfpx,\y2-\dnftitleheight) rectangle (\p2);
   \path let \p1=(sw),\p2=(tne) in coordinate (tsw) at (\x1+3\dnfpx,\y2-\dnftitleheight);
   \node[inner sep=0,anchor=west] at ($(tsw)+(0.8mm,0.5\dnftitleheight)$) {\dnf@safeicon[16]{\dnf@icon}};
-  \node[inner sep=0,anchor=west,text=dnfbartext,font=\usebeamerfont{frametitle}] at ($(tsw)+(7.6mm,0.5\dnftitleheight)$) {\strut\dnf@frametitle};
+  \node[inner sep=0,anchor=west,text=dnfbartext,font=\usebeamerfont{frametitle}] at ($(tsw)+(7.6mm,0.5\dnftitleheight)$)
+    {\dnf@fit{\dimexpr\paperwidth-2\dnfmargin-7.6mm-60\dnfpx\relax}{\strut\dnf@frametitle}};
   \path let \p1=(tne) in coordinate (b1) at (\x1-17.6\dnfpx,\y1-15\dnfpx) coordinate (b2) at (\x1-35.6\dnfpx,\y1-15\dnfpx) coordinate (b3) at (\x1-51.6\dnfpx,\y1-15\dnfpx);
-  \foreach \c/\g in {b1/close,b2/max,b3/min}{\begin{scope}[shift={(\c)}]\begin{scope}[x=\dnfpx,y=\dnfpx]\dnfraised{0,0}{16,14}\csname dnf@glyph@\g\endcsname\end{scope}\end{scope}}}
+  \foreach \c/\g in {b1/close,b2/max,b3/min}{\begin{scope}[shift={(\c)}]\begin{scope}[x=\dnfpx,y=\dnfpx]\dnfraised{0,0}{16,14}\csname dnf@glyph@\g\endcsname\end{scope}\end{scope}}
+  \ifdnf@menu % a groove under the menu
+    \path let \p1=(sw),\p2=(ne) in coordinate (g1) at (\x1+4\dnfpx,\paperheight-\dnf@top-\dnfmenuheight) coordinate (g2) at (\x2-4\dnfpx,\paperheight-\dnf@top-\dnfmenuheight+\dnfpx);
+    \fill[dnfshadow] (g1) rectangle (g2);\fill[dnfwhite] ($(g1)-(0,\dnfpx)$) rectangle ($(g2)-(0,\dnfpx)$);\fi}
 \newcommand{\dnf@frametitle}{\ifx\insertframetitle\@empty\insertshorttitle\else\insertframetitle\fi}
 \newlength{\dnf@bottom}\newlength{\dnf@top}
 \AtBeginDocument{%
@@ -83,7 +92,7 @@
 \newcommand{\dnf@task}[4]{%
   \node[inner sep=0,anchor=west] at (#1+0.9mm,0.45\dnfbarheight) {\dnf@safeicon[16]{#4}};
   \begin{scope}\clip (#1,0) rectangle (#1+#2-1.4mm,\dnfbarheight);
-    \node[inner sep=0,anchor=west,font=\footnotesize,text=dnfink] at (#1+7.4mm,0.44\dnfbarheight) {\strut #3};\end{scope}}
+    \node[inner sep=0,anchor=west,font=\footnotesize,text=dnfink] at (#1+7.4mm,0.44\dnfbarheight) {\dnf@fit{\dimexpr#2-9mm\relax}{\strut #3}};\end{scope}}
 
 \defbeamertemplate*{background}{desktop95}{%
   \begin{tikzpicture}[x=1pt,y=1pt]
@@ -95,8 +104,8 @@
 
 % space for the title bar, the menu and the task bar
 \defbeamertemplate*{headline}{desktop95}{%
-  \vbox to \dimexpr\dnf@top+\ifdnf@menu\dnfmenuheight\else 1.2mm\fi\relax{%
-    \vskip\dnf@top
+  \vbox to \dimexpr\dnf@top+\ifdnf@menu\dnfmenuheight+2\dnfpx\else 1.2mm\fi\relax{%
+    \vskip\dnf@top\vskip\dnfpx
     \ifdnf@menu\hbox to\paperwidth{\hskip\dimexpr\dnfmargin+2.6mm\relax\usebeamerfont{section in head/foot}\dnf@sections\hfil}\fi\vss}}
 \defbeamertemplate*{frametitle}{desktop95}{\vskip-1.2ex}
 \defbeamertemplate*{footline}{desktop95}{\vbox to \dimexpr\dnf@bottom+1.4mm\relax{\vss}}

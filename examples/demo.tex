@@ -131,7 +131,7 @@ def crc15(bits):
     \begin{column}{0.45\textwidth}
       \small
       \checked Low beam\par\smallskip \unchecked High beam\par\smallskip \checked Fog lamp\par\bigskip
-      Sending frames\par\smallskip \progress[55mm]{0.7}\par\bigskip
+      Sending frames\par\smallskip \progress[\linewidth]{0.7}\par\bigskip
       \button{Send}\hskip2mm\button[pressed]{Hold}
     \end{column}
   \end{columns}
@@ -150,7 +150,7 @@ def crc15(bits):
 
 \begin{frame}[plain]
   \centering
-  \foreach \n [count=\i] in \pixelicons {\ifnum\i<41 \desktopicon{\n}{\n}\hskip0.6mm\pgfmathtruncatemacro{\m}{mod(\i,10)}\ifnum\m=0 \par\vskip1.6mm\fi\fi}
+  \foreach \n [count=\i] in \allpixelicons {\ifnum\i<36 \desktopicon{\n}{\n} \fi}
 \end{frame}
 
 \shutdown{It is now safe to ask questions.}

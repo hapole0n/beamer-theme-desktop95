@@ -10,6 +10,7 @@ build() { # name, options of the theme, options of beamer
   echo "build/$1.pdf"
 }
 build teal "menu" "aspectratio=169,11pt"
-build dark "menu,dark" "aspectratio=169,11pt"
-build plum "desk=violet!55!black,bar=violet!70!black" "aspectratio=169,11pt"
+build plum "menu,scheme=plum" "aspectratio=169,11pt"
+build dark "menu,scheme=dark" "aspectratio=169,11pt"
+build amber "menu,scheme=amber" "aspectratio=169,11pt"
 build classic "menu,progress=false" "aspectratio=43,11pt"
