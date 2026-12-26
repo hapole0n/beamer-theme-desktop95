@@ -1,4 +1,8 @@
-"""Compiles the examples with three engines and looks at the result: errors, overfull boxes, pages, fonts, colours of single points."""
+"""Compiles the examples with every engine that works on this computer and looks at the result: errors, overfull boxes, pages, fonts, colours
+of single points and of single words.
+
+An engine that does not work is skipped, the summary gives its message (pytest -rs). With ENGINES_REQUIRED=xelatex,lualatex,pdflatex nothing
+is skipped and its tests fail. CI does this."""
 from __future__ import annotations
 
 import os
@@ -13,17 +17,21 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def works(engine: str) -> bool:
-    """An installation where the engine cannot even make a plain beamer slide says nothing about the theme."""
+def trouble(engine: str) -> str:
+    """Why the engine cannot even make a plain beamer slide here, empty when it can. Such an installation says nothing about the theme."""
     if not shutil.which(engine):
-        return False
+        return "not installed"
     with tempfile.TemporaryDirectory() as d:
         fonts = "" if engine == "pdflatex" else r"\usepackage{fontspec}"
         (Path(d) / "plain.tex").write_text(r"\documentclass{beamer}" + fonts + r"\begin{document}\begin{frame}{a}b\end{frame}\end{document}")
-        return subprocess.run([engine, "-interaction=nonstopmode", "-halt-on-error", "plain.tex"], cwd=d, capture_output=True, check=False).returncode == 0
+        p = subprocess.run([engine, "-interaction=nonstopmode", "-halt-on-error", "plain.tex"], cwd=d, capture_output=True, text=True, errors="replace", check=False)
+    return "" if p.returncode == 0 else next(iter(re.findall(r".*not found.*|^! .*", p.stdout, re.MULTILINE)), "no message")
 
 
-ENGINES = [e for e in ("xelatex", "lualatex", "pdflatex") if works(e)]
+TROUBLE = {e: trouble(e) for e in ("xelatex", "lualatex", "pdflatex")}
+REQUIRED = {e for e in os.environ.get("ENGINES_REQUIRED", "").split(",") if e}
+assert REQUIRED <= set(TROUBLE), f"ENGINES_REQUIRED has an unknown engine: {REQUIRED - set(TROUBLE)}"
+ENGINES = [pytest.param(e, marks=pytest.mark.skipif(bool(why) and e not in REQUIRED, reason=f"{e} does not work here: {why}")) for e, why in TROUBLE.items()]
 
 
 def build(tex: Path, out: Path, engine="xelatex", options=None, runs=2) -> tuple[Path, str]:
@@ -98,10 +106,14 @@ def test_fonts_are_embedded(tmp_path):
     assert any("Liberation" in r for r in rows) and any("VT323" in r for r in rows)
 
 
+def icon_names(macro: str) -> list[str]:
+    return re.search(rf"\\newcommand\{{\\{macro}\}}\{{(.*?)\}}", (ROOT / "tex" / "desktop95icons.sty").read_text())[1].split(",")
+
+
 def test_every_icon_exists_in_both_sizes():
     text = (ROOT / "tex" / "desktop95icons.sty").read_text()
-    names = re.search(r"\\newcommand\{\\pixelicons\}\{(.*?)\}", text)[1].split(",")
-    assert len(names) >= 40
+    names = icon_names("allpixelicons")
+    assert len(names) == len(set(names)) == 53
     for n in names:
         for size in (16, 32):
             m = re.search(rf"\\@namedef\{{dnf@icon@{re.escape(n)}@{size}\}}\{{%\n(.*?)\}}\n(?=\\@namedef|$)", text, re.DOTALL)
@@ -148,7 +160,7 @@ def test_scheme_can_be_read(name):
 
 @pytest.mark.parametrize(("name", "ratio"), [*((n, 169) for n in SCHEMES), ("teal", 43), ("teal", 1610)])
 def test_scheme_on_the_slide(name, ratio, tmp_path):
-    pdf, _ = mini(tmp_path, r"\begin{frame}{T}\end{frame}", f"scheme={name}", ratio)
+    pdf, _ = mini(tmp_path, r"\begin{frame}{T}x\end{frame}", f"scheme={name}", ratio)
     im, c = pixels(pdf, 1, 254), SCHEMES[name]
     assert im.getpixel((8, im.height // 2)) == c["desk"]
     assert im.getpixel((im.width // 2, 45)) == c["bar"]
@@ -156,25 +168,108 @@ def test_scheme_on_the_slide(name, ratio, tmp_path):
     assert im.getpixel((im.width - 8, im.height // 2)) == c["desk"]
 
 
-def test_scheme_changes_between_slides(tmp_path):
-    own = r"\dnfscheme{mint}{desk=20,90,70;bar=0,96,72}\dnfusescheme{mint}"
-    pdf, _ = mini(tmp_path, r"\begin{frame}{A}\end{frame}\dnfusescheme{dark}\begin{frame}{B}\end{frame}" + own + r"\begin{frame}{C}\end{frame}")
-    assert [pixels(pdf, p, 254).getpixel((8, 400)) for p in (1, 2, 3)] == [(0, 128, 128), SCHEMES["dark"]["desk"], (20, 90, 70)]
+def words(pdf: Path, page: int) -> dict[str, tuple]:
+    """Every printed word of a page with two colours: of its letters (the farthest from the ground) and of the ground (just before the word)."""
+    out = subprocess.run(["pdftotext", "-bbox", "-f", str(page), "-l", str(page), str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+    im, seen = pixels(pdf, page, 254), {}
+    for *box, word in re.findall(r'<word xMin="([\d.-]+)" yMin="([\d.-]+)" xMax="([\d.-]+)" yMax="([\d.-]+)">(.*?)</word>', out):
+        x0, y0, x1, y1 = (float(v) * 254 / 72 for v in box)
+        rim = (y1 - y0) / 5  # above and below the letters there can be the edge of a window
+        top, bottom = int(y0 + rim), int(y1 - rim)
+        ground = max(im.crop((int(x0) - 3, top, int(x0) - 1, bottom)).getcolors())[1]
+        colours = im.crop((int(x0), top, int(x1) + 1, bottom)).getcolors(1 << 16)
+        seen[word] = max((c for _, c in colours), key=lambda c, g=ground: sum((a - b) ** 2 for a, b in zip(c, g))), ground
+    return seen
+
+
+SLIDE = r"""\begin{frame}{Heading}
+  plain {\color{red}\normalcolor normal} {\color{structure}structured} \alert{alerted}
+  \begin{itemize}\item listed\end{itemize}
+  \begin{block}{Caption}inside\end{block}
+  \begin{field}sunken\end{field}
+\end{frame}
+"""
+PARTS = {"Heading": ("bartext", "bar"), "plain": ("ink", "face"), "normal": ("ink", "face"), "structured": ("bar", "face"), "alerted": ("red", "face"),
+         "listed": ("ink", "face"), "Caption": ("bartext", "bar"), "inside": ("ink", "face"), "sunken": ("ink", "field")}
+
+
+def check_slide(pdf: Path, page: int, c: dict):
+    """SLIDE has the colours of c: desktop, letters and grounds. All other words on the page, in the task bar too, can be read."""
+    seen = words(pdf, page)
+    assert {w: seen[w] for w in PARTS} == {w: (c[letters], c[ground]) for w, (letters, ground) in PARTS.items()}
+    assert {w: colours for w, colours in seen.items() if contrast(*colours) < 4.5} == {}
+    assert pixels(pdf, page, 254).getpixel((8, 400)) == c["desk"]
+
+
+def own_scheme(readme: str) -> list[str]:
+    r"""The lines of the example with \dnfusescheme."""
+    return re.search(r"```latex\n(\\dnfusescheme\{.*?)\n```", (ROOT / readme).read_text(encoding="utf-8"), re.DOTALL)[1].splitlines()
+
+
+def named(text: str) -> dict[str, tuple]:
+    return {k: tuple(map(int, v.split(","))) for k, v in re.findall(r"(\w+)\s*=\s*([\d,]+)", text)}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_scheme_changes_between_slides(engine, tmp_path):
+    """The example of the README, word for word, with a slide before it and after each change. Colours that mint does not name are those of teal."""
+    example = own_scheme("README.md")
+    assert example == own_scheme("README.pl.md")
+    assert set(example) <= {line.split("%")[0].strip() for line in (ROOT / "docs" / "manual.tex").read_text().splitlines()}
+    pdf, _ = mini(tmp_path, SLIDE + "".join(line + "\n" + SLIDE * line.startswith(r"\dnfusescheme") for line in example), engine=engine)
+    assert pages(pdf) == 3
+    for page, colours in enumerate((SCHEMES["teal"], SCHEMES["dark"], SCHEMES["teal"] | named("".join(example))), 1):
+        check_slide(pdf, page, colours)
+
+
+def test_scheme_in_braces_and_with_spaces(tmp_path):
+    """Braces end a scheme. Spaces, new lines and a semicolon at the end of a table do not matter, a scheme after the last slide adds no page."""
+    table = "{ desk = 20,90,70 ;\n  face=200,214,206;\n bar=0,96,72 ; }"
+    pdf, _ = mini(tmp_path, rf"\dnfscheme{{loose}}{table}\dnfusescheme{{loose}}" + SLIDE + r"{\dnfusescheme{dark}" + SLIDE + "}" + SLIDE + r"\dnfusescheme{plum}")
+    assert pages(pdf) == 3
+    loose = SCHEMES["teal"] | named(table)
+    for page, colours in enumerate((loose, SCHEMES["dark"], loose), 1):
+        check_slide(pdf, page, colours)
 
 
 def test_unknown_scheme_is_an_error(tmp_path):
     with pytest.raises(AssertionError, match="Unknown scheme"):
-        mini(tmp_path, r"\begin{frame}{A}\end{frame}", "scheme=pink")
+        mini(tmp_path, r"\begin{frame}{A}x\end{frame}", "scheme=pink")
 
 
-@pytest.mark.parametrize("ratio", [169, 43])
+LONG = {169: "How the length of a frame on the bus depends on the data and why the lamp waits for less than 0.3 ms",
+        43: "How the length of a frame on the bus depends on the data that a relay sends"}
+
+
+@pytest.mark.parametrize("ratio", LONG)
 def test_long_title_stays_left_of_the_buttons(ratio, tmp_path):
-    title = "A title that is much longer than anybody should ever write on one slide of a talk" if ratio == 169 else "A title that is too long for the narrow window of an old projector"
-    pdf, _ = mini(tmp_path, rf"\begin{{frame}}{{{title}}}\end{{frame}}", ratio=ratio)
-    im = pixels(pdf, 1, 254)
-    strip = im.crop((im.width - 262, 32, im.width - 238, 78))  # just before the first button
-    assert {c for _, c in strip.getcolors()} == {(0, 0, 128)}
-    assert title in " ".join(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout.split())
+    r"""A title as long as the README allows ends before the first button. The second slide has the same title without \dnf@fit, there the same
+    look has to find letters under the buttons, otherwise it would find nothing on the first slide either."""
+    for readme, limits in (("README.md", r"about (\d+) characters in 16:9 and about (\d+) in 4:3"), ("README.pl.md", r"około (\d+) znaków w 16:9 i około (\d+) w 4:3")):
+        assert re.search(limits, (ROOT / readme).read_text(encoding="utf-8")).groups() == tuple(str(len(t)) for t in LONG.values())
+    frame = rf"\begin{{frame}}{{{LONG[ratio]}}}x\end{{frame}}"
+    pdf, _ = mini(tmp_path, frame + r"\makeatletter\renewcommand{\dnf@fit}[2]{#2}\makeatother" + frame, ratio=ratio)
+
+    def free(page):
+        im = pixels(pdf, page, 254)  # the place of the title ends 22.75 mm before the edge of the paper, the first button begins 21.9 mm before it
+        return {c for _, c in im.crop((im.width - 226, 32, im.width - 220, 78)).getcolors()} == {(0, 0, 128)}
+    assert [free(1), free(2)] == [True, False]
+    first = subprocess.run(["pdftotext", "-l", "1", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+    assert LONG[ratio] in " ".join(first.split())
+
+
+def test_page_with_all_icons_of_version_1_0_0(tmp_path):
+    r"""The page of the old manual, word for word, still holds its 47 icons: \pixelicons stays as it was, \allpixelicons has the new ones too.
+    pdftotext leaves out what lies beside the paper, so a row below the edge would be missing here."""
+    page = r"""\begin{frame}[plain]
+\centering
+\foreach \n [count=\i] in \pixelicons {\desktopicon{\n}{\n}\hskip0.6mm\pgfmathtruncatemacro{\m}{mod(\i,10)}\ifnum\m=0 \par\vskip0.4mm\fi}
+\end{frame}
+"""
+    pdf, _ = mini(tmp_path, page + page.replace("pixelicons", "allpixelicons"))
+    assert len(icon_names("pixelicons")) == 47
+    assert set(words(pdf, 1)) == set(icon_names("pixelicons")) < set(icon_names("allpixelicons"))
+    assert not set(words(pdf, 2)) >= set(icon_names("allpixelicons"))
 
 
 def test_demo_in_4_to_3(tmp_path):
