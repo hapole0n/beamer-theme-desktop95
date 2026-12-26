@@ -130,6 +130,7 @@
 \cs{shutdown}\texttt{\{text\}} & last slide, orange letters on black, not counted \\
 \texttt{[plain]} & a slide without a window, for desktop icons \\
 \texttt{\textbackslash begin\{axis\}[desktop95]} & colours and lines of pgfplots charts \\
+\cs{allpixelicons} & names of all icons for \cs{foreach}, \cs{pixelicons} has the 47 of version 1.0.0 \\
 \end{tabular}
 \end{field}
 \end{frame}
@@ -141,7 +142,7 @@
 \usetheme[scheme=amber]{desktop95}   % teal, plum, dark, amber
 \dnfusescheme{dark}                  % another scheme from this slide on
 \dnfscheme{mint}{desk=20,90,70;face=200,214,206;bar=0,96,72}
-\dnfusescheme{mint}                  % what is not named stays as it was
+\dnfusescheme{mint}                  % what is not named is taken from teal
 \end{lstlisting}
 \end{notepad}
 \footnotesize Names of the sixteen colours: \texttt{desk}, \texttt{face}, \texttt{light}, \texttt{shadow}, \texttt{white}, \texttt{black} for the windows and their edges, \texttt{bar}, \texttt{bartext}, \texttt{ink}, \texttt{field}, \texttt{tip} for the content, \texttt{red}, \texttt{green}, \texttt{blue}, \texttt{gold}, \texttt{phosphor} for accents. In your text they are called \texttt{dnfdesk}, \texttt{dnfface} and so on.
@@ -150,7 +151,7 @@
 \section{Icons}
 \begin{frame}[plain]
 \centering
-\foreach \n [count=\i] in \pixelicons {\desktopicon{\n}{\n}\hskip-0.7mm\pgfmathtruncatemacro{\m}{mod(\i,11)}\ifnum\m=0 \par\vskip0.4mm\fi}
+\foreach \n [count=\i] in \allpixelicons {\desktopicon{\n}{\n}\hskip-0.7mm\pgfmathtruncatemacro{\m}{mod(\i,11)}\ifnum\m=0 \par\vskip0.4mm\fi}
 \end{frame}
 \shutdown{It is now safe to write slides.}
 \end{document}

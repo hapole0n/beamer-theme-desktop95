@@ -33,7 +33,7 @@ def through():
 
 
 def icons():
-    names = [n for n in (ROOT / "tex" / "desktop95icons.sty").read_text().split("\\newcommand{\\pixelicons}{")[1].split("}")[0].split(",")]
+    names = [n for n in (ROOT / "tex" / "desktop95icons.sty").read_text().split("\\newcommand{\\allpixelicons}{")[1].split("}")[0].split(",")]
     per, cell = 12, 68
     rows = (len(names) + per - 1) // per
     s = Screen(per * cell + 12, rows * 62 + 40)

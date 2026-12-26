@@ -1,9 +1,11 @@
 % Colours of the desktop95 theme.
 \ProvidesPackage{beamercolorthemedesktop95}[2026/12/26 v1.1.0 desktop95 colours]
-% A scheme is a table of sixteen colours. \dnfscheme{name}{key=r,g,b;...} makes a new one.
-\newcommand{\dnfscheme}[2]{\@namedef{dnf@scheme@#1}{\dnf@table#2;\relax;}}
-\def\dnf@table#1;{\ifx\relax#1\else\dnf@entry#1\relax\expandafter\dnf@table\fi}
-\def\dnf@entry#1=#2\relax{\definecolor{dnf#1}{RGB}{#2}}
+\RequirePackage{etoolbox}
+% A scheme is a table of sixteen colours. \dnfscheme{name}{key=r,g,b;...} makes a new one. Spaces, new lines and a semicolon at the end do not matter.
+\DeclareListParser*{\dnf@foreach}{;}
+\newcommand{\dnfscheme}[2]{\@namedef{dnf@scheme@#1}{\dnf@foreach\dnf@entry{#2}}}
+\def\dnf@entry#1{\dnf@setcolour#1\relax}
+\def\dnf@setcolour#1=#2\relax{\edef\dnf@key{dnf\zap@space#1 \@empty}\definecolor{\dnf@key}{RGB}{#2}}
 \dnfscheme{teal}{% the default
   desk=0,128,128;face=192,192,192;light=223,223,223;shadow=128,128,128;white=255,255,255;black=0,0,0;%
   bar=0,0,128;bartext=255,255,255;ink=0,0,0;field=255,255,255;red=160,0,0;green=0,84,30;%
@@ -20,9 +22,15 @@
   desk=14,9,0;face=44,29,6;light=70,47,12;shadow=24,15,2;white=150,100,24;black=6,4,0;%
   bar=255,176,0;bartext=30,18,0;ink=255,206,104;field=18,11,0;red=255,128,64;green=255,226,150;%
   blue=255,176,0;gold=255,224,150;phosphor=255,176,0;tip=54,36,8}
-% \dnfusescheme{name} changes the colours from this place on, also between two slides.
-\newcommand{\dnfusescheme}[1]{\ifcsname dnf@scheme@#1\endcsname\csname dnf@scheme@#1\endcsname
+% \dnfusescheme{name} changes the colours from this place on, also between two slides. Colours that the scheme does not name are those of teal.
+\expandafter\let\expandafter\dnf@defaults\csname dnf@scheme@teal\endcsname
+\newcommand{\dnfusescheme}[1]{\ifcsname dnf@scheme@#1\endcsname\dnf@defaults\csname dnf@scheme@#1\endcsname\dnf@refresh
   \else\PackageError{desktop95}{Unknown scheme "#1"}{The theme has teal, plum, dark and amber. Make your own with \string\dnfscheme.}\fi}
+% beamer sets the colour of plain text and a few others once, at \begin{document}. In the middle of a talk the same is done again.
+\let\dnf@refresh\relax
+\AtBeginDocument{\def\dnf@refresh{%
+  \usebeamercolor*{alerted text}\usebeamercolor*{example text}\usebeamercolor*{structure}\usebeamercolor{normal text}\color{fg}%
+  \colorlet{structure}{structure.fg}\colorlet{beamerstructure}{structure.fg}\colorlet{averagebackgroundcolor}{normal text.bg}}}
 \providecommand{\dnf@opt@scheme}{teal}
 \dnfusescheme{\dnf@opt@scheme}
 \setbeamercolor{normal text}{fg=dnfink,bg=dnfface}
