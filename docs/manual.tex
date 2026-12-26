@@ -1,0 +1,142 @@
+% The manual is a talk made with the theme.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[menu]{desktop95}
+\title{desktop95}
+\subtitle{A beamer theme from the middle of the nineties}
+\author{Oleh Kropyva}
+\institute{github.com/hapole0n/beamer-theme-desktop95}
+\date{Version 1.0.0, December 2026}
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\env}[1]{\texttt{#1}}
+\begin{document}
+\begin{frame}{Setup}\titlepage\end{frame}
+
+\section{Start}
+\windowicon{disk}
+\begin{frame}[fragile]{Installation}
+\begin{enumerate}
+  \item Copy the folders \texttt{tex} and \texttt{fonts} next to your file, or put \texttt{tex} into your TeX tree.
+  \item Load the theme and compile with XeLaTeX or LuaLaTeX. pdfLaTeX works too, with Helvetica instead of the fonts from the folder.
+\end{enumerate}
+\begin{notepad}{talk.tex}
+\begin{lstlisting}[language={[LaTeX]TeX}]
+\documentclass[aspectratio=169]{beamer}
+\usetheme[menu]{desktop95}
+\title{My talk}  \author{Me}
+\begin{document}
+\begin{frame}{Setup}\titlepage\end{frame}
+\begin{frame}{First window} Text \end{frame}
+\shutdown{It is now safe to ask questions.}
+\end{document}
+\end{lstlisting}
+\end{notepad}
+\end{frame}
+
+\windowicon{computer}
+\begin{frame}{Options}
+\begin{field}\footnotesize
+\begin{tabular}{@{}p{31mm}p{25mm}p{76mm}@{}}
+\textbf{Option} & \textbf{Default} & \textbf{Effect} \\[1mm]
+\texttt{menu} & off & sections of the talk as a menu under the title bar \\
+\texttt{taskbar=false} & on & no task bar, more room for the window \\
+\texttt{progress=false} & on & only the number of the slide in the corner \\
+\texttt{dark} & off & dark windows \\
+\texttt{desk=<colour>} & teal & colour of the desktop, any xcolor expression \\
+\texttt{bar=<colour>} & navy & colour of the title bars and of the accents \\
+\texttt{fontpath=<folder/>} & \texttt{fonts/} & where the font files are \\
+\end{tabular}
+\end{field}
+\small Both proportions work: \texttt{aspectratio=169} and \texttt{aspectratio=43}.
+\end{frame}
+
+\section{Windows}
+\windowicon{window}
+\begin{frame}[fragile]{Small windows}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{notepad}{source}
+\begin{lstlisting}[language={[LaTeX]TeX}]
+\begin{window}{Any title}
+  Text or a picture.
+\end{window}
+\begin{field}
+  A white field for tables.
+\end{field}
+\begin{terminal}{shell}
+  \$ make slides
+\end{terminal}
+\begin{notepad}{todo.txt}
+  buy milk
+\end{notepad}
+\end{lstlisting}
+\end{notepad}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{window}{Any title}Text or a picture.\end{window}
+\begin{field}A white field for tables.\end{field}
+\begin{terminal}{shell}\$ make slides\end{terminal}
+\begin{notepad}{todo.txt}buy milk\end{notepad}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Messages}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{notepad}{source}
+\begin{lstlisting}[language={[LaTeX]TeX}]
+\begin{alertblock}{Alert}
+  A beamer block with a sign.
+\end{alertblock}
+% exampleblock has the sign i
+\begin{dialog}[question]
+    {Save changes?}{Yes,No}
+  The file has changed.
+\end{dialog}
+\end{lstlisting}
+\end{notepad}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Alert}A beamer block with a sign.\end{alertblock}
+\begin{dialog}[question]{Save changes?}{Yes,No}The file has changed.\end{dialog}
+\end{column}
+\end{columns}
+\end{frame}
+
+\windowicon{joystick}
+\begin{frame}{Controls}
+\begin{field}\footnotesize
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}p{62mm}p{62mm}@{}}
+\cs{button}\texttt{\{OK\}} and \cs{button}\texttt{[pressed]\{Hold\}} & \button{OK} \button[pressed]{Hold} \\
+\cs{checked} and \cs{unchecked} & \checked one \quad \unchecked two \\
+\cs{progress}\texttt{[40mm]\{0.6\}} & \progress[40mm]{0.6} \\
+\cs{menupath}\texttt{\{Start,Programs,Lamp\}} & \menupath{Start,Programs,Lamp} \\
+\cs{pixelicon}\texttt{[16]\{lamp\}}, sizes 16, 32, 64 and others & \pixelicon[16]{lamp} \pixelicon[32]{lamp} \\
+\cs{desktopicon}\texttt{[black]\{robot\}\{label\}} & \desktopicon[black]{robot}{label} \\
+\end{tabular}
+\end{field}
+\end{frame}
+
+\windowicon{term}
+\begin{frame}{The screen}
+\begin{field}\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{56mm}p{76mm}@{}}
+\cs{windowicon}\texttt{\{scope\}} & icon in the title bar, from this slide on \\
+\cs{titleicon}\texttt{\{bcm\}} & big icon on the title page, or use \cs{titlegraphic} \\
+\cs{dnfstart}\texttt{[bcm]\{Start\}} & icon and word on the start button \\
+\cs{shutdown}\texttt{\{text\}} & last slide, orange letters on black, not counted \\
+\texttt{[plain]} & a slide without a window, for desktop icons \\
+\texttt{\textbackslash begin\{axis\}[desktop95]} & colours and lines of pgfplots charts \\
+\end{tabular}
+\end{field}
+\end{frame}
+
+\section{Icons}
+\begin{frame}[plain]
+\centering
+\foreach \n [count=\i] in \pixelicons {\desktopicon{\n}{\n}\hskip0.6mm\pgfmathtruncatemacro{\m}{mod(\i,10)}\ifnum\m=0 \par\vskip0.4mm\fi}
+\end{frame}
+\shutdown{It is now safe to write slides.}
+\end{document}
