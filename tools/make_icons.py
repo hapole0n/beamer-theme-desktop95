@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "tools" / "style"))
 from ikony import ICONS, icon
 from ikony2 import ICONS2
 
-NAMES = [n for n in [*ICONS, *ICONS2] if n not in {"cebularz", "camera_photo"}]
+NAMES = [n for n in [*ICONS, *ICONS2] if n != "camera_photo"]
 
 
 def rectangles(im):
@@ -41,7 +41,7 @@ def macro(name, size):
 
 def main():
     head = r"""% Pixel icons, drawn by tools/make_icons.py. Use: \pixelicon[size in pixels]{name}
-\ProvidesPackage{desktop95icons}[2026/12/26 v1.0.0 pixel icons]
+\ProvidesPackage{desktop95icons}[2026/12/26 v1.1.0 pixel icons]
 \RequirePackage{pgf,etoolbox}
 \providecommand{\dnfpx}{0.35mm}
 \def\dnf@c#1#2#3{\pgfsys@color@rgb@fill{#1}{#2}{#3}}

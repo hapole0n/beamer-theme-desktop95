@@ -1,5 +1,5 @@
 % Things inside a window: lists, blocks as small windows, dialogs, terminal, notepad, tabs, buttons.
-\ProvidesPackage{beamerinnerthemedesktop95}[2026/12/26 v1.0.0 desktop95 controls]
+\ProvidesPackage{beamerinnerthemedesktop95}[2026/12/26 v1.1.0 desktop95 controls]
 \RequirePackage{tcolorbox}
 \tcbuselibrary{skins}
 \RequirePackage{listings}
@@ -28,7 +28,7 @@
 \tcbset{
   dnf base/.style={enhanced jigsaw,sharp corners,boxrule=0pt,frame hidden,opacityback=1,colback=dnfface,coltext=dnfink,parbox=false,
     left=1.8mm,right=1.8mm,top=1.3mm,bottom=1.5mm,boxsep=0.5mm,before skip=1.4mm,after skip=1.6mm},
-  dnf window/.style={dnf base,toptitle=1.45mm,bottomtitle=0.75mm,lefttitle=1.5mm,righttitle=8mm,titlerule=0pt,coltitle=dnfbartext,fonttitle=\bfseries\footnotesize,
+  dnf window/.style={dnf base,toptitle=1.95mm,bottomtitle=0.25mm,lefttitle=1.5mm,righttitle=8mm,titlerule=0pt,coltitle=dnfbartext,fonttitle=\bfseries\footnotesize,
     top=1.6mm,colbacktitle=dnfface,
     underlay={\begin{tcbclipinterior}\end{tcbclipinterior}%
       \dnf@lines
@@ -37,7 +37,7 @@
       \begin{scope}[shift={(dnfb)},x=0.86\dnfpx,y=0.86\dnfpx]\dnfraised{0,0}{16,14}\@nameuse{dnf@glyph@close}\end{scope}}},
   dnf field/.style={dnf base,colback=dnffield,underlay={\dnf@linesin},boxsep=0.9mm},
 }
-\newcommand{\dnftitleicon}[1]{\ifcsname dnf@icon@#1\endcsname\pixelicon[13]{#1}\hskip1.2mm\fi}
+\newcommand{\dnftitleicon}[1]{\ifcsname dnf@icon@#1\endcsname\raisebox{-0.45mm}[0pt][0pt]{\pixelicon[13]{#1}}\hskip1.2mm\fi}
 
 % \begin{window}[icon=...,options of tcolorbox]{title}
 \newtcolorbox{window}[2][]{dnf window,title={\strut #2},#1}
@@ -59,7 +59,7 @@
 % \begin{dialog}[icon]{title}{button,button}
 \newenvironment{dialog}[3][info]{%
   \gdef\dnf@buttons{#3}\begin{dnf@message}[height from=30mm to 80mm]{#1}{#2}}{%
-  \par\vskip3.2mm{\hskip-13mm\hfil\foreach \b in \dnf@buttons {\button{\b}\hskip1.8mm}\hfil\null\par}\end{dnf@message}}
+  \par\vskip3.2mm{\hfil\foreach \b in \dnf@buttons {\button{\b}\hskip1.8mm}\hfil\null\par}\end{dnf@message}}
 
 % ---- controls ----
 \newcommand{\button}[2][raised]{%
