@@ -156,7 +156,7 @@ def fib(n):
 
 ![Wszystkie 53 ikony z nazwami](docs/assets/icons.png)
 
-Ikony narysowałem w siatce 32 na 32 piksele, są w [tools/style](tools/style). Skrypt `tools/make_icons.py` łączy jednakowe piksele w prostokąty i zapisuje je jako jedno wypełnienie na kolor. Dzięki temu slajd z pięćdziesięcioma ikonami kompiluje się szybko i jest ostry w każdym powiększeniu.
+Ikony są narysowane w siatce 32 na 32 piksele, a ich źródła są w folderze [tools/style](tools/style). Skrypt `tools/make_icons.py` łączy jednakowe piksele w prostokąty i zapisuje je jako jedno wypełnienie na kolor. Dzięki temu slajd z pięćdziesięcioma ikonami kompiluje się szybko i jest ostry w każdym powiększeniu.
 
 ## Kolory i opcje
 
@@ -230,7 +230,7 @@ tests/        testy
 coursework/   pierwsza wersja z października 2026
 ```
 
-Pierwszą wersję zrobiłem na prezentację tematu pracy magisterskiej. Pliki z `coursework/` trafiły do gita w grudniu 2026, a każdy commit ma datę swojego pliku. Cała reszta ma datę dnia, w którym powstała.
+Pierwsza wersja powstała na prezentację tematu pracy magisterskiej. Pliki z `coursework/` trafiły do gita w grudniu 2026, a każdy commit ma datę swojego pliku. Cała reszta ma datę dnia, w którym powstała.
 
 ## Ograniczenia
 
