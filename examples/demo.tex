@@ -1,0 +1,157 @@
+% An example talk that uses every part of the theme.
+\documentclass[aspectratio=169,11pt]{beamer}
+\providecommand{\themeoptions}{menu}
+\usepackage{booktabs,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetheme[\themeoptions]{desktop95}
+\usetikzlibrary{positioning,arrows.meta}
+
+\title{How a car switches on a lamp}
+\subtitle{Two wires, one frame, a few bytes}
+\author{Oleh Kropyva}
+\institute{An example talk for the beamer theme desktop95}
+\date{December 2026}
+\titleicon{bcm}
+\dnfstart[bcm]{Start}
+
+\begin{document}
+\begin{frame}{Setup}\titlepage\end{frame}
+
+\windowicon{folder}
+\begin{frame}{Contents}\begin{field}\tableofcontents\end{field}\end{frame}
+
+\section{The bus}
+\windowicon{scope}
+\begin{frame}{Two wires instead of a bundle}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}
+        \item every module hangs on the same two wires
+        \item a switch sends a message, it does not carry the current of the lamp
+        \item all modules hear the message, the right one acts
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{window}{\dnftitleicon{plug}wiring}
+        \centering
+        \resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\scriptsize}]
+          \draw[dnfred,line width=0.6mm] (0,12) -- (55,12); \draw[dnfblue,line width=0.6mm] (0,9) -- (55,9);
+          \node[anchor=east] at (0,12) {CAN H}; \node[anchor=east] at (0,9) {CAN L};
+          \foreach \x/\n/\t in {7/joystick/switches,27/key/body module,47/lamp/lamp}{
+            \draw[dnfred,line width=0.35mm] (\x-1,12) -- (\x-1,17); \draw[dnfblue,line width=0.35mm] (\x+1,9) -- (\x+1,17);
+            \node[anchor=south,inner sep=0] at (\x,17) {\pixelicon[32]{\n}}; \node at (\x,31.5) {\t};}
+        \end{tikzpicture}}
+      \end{window}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{One frame, field by field}
+  \centering
+  \begin{field}
+    \footnotesize\centering
+    \begin{tabular}{@{}lrl@{}}
+      \toprule Field & Bits & Meaning \\ \midrule
+      start of frame & 1 & everybody listens \\
+      identifier & 11 & what the message is about, a lower number wins \\
+      control & 7 & request flag, format, length \\
+      data & 0 to 64 & which lamp, on or off \\
+      CRC & 16 & checksum and its delimiter \\
+      acknowledge & 2 & somebody has received it \\
+      end of frame & 7 & the bus is free again \\ \bottomrule
+    \end{tabular}
+  \end{field}
+\end{frame}
+
+\section{The message}
+\windowicon{term}
+\begin{frame}{What it looks like on a computer}
+  \begin{terminal}{candump vcan0}
+    \$ cansend vcan0 210\#01\\
+    \$ candump -ta vcan0\\
+    (0.000000) vcan0 210 [1] 01 \hfill lamp on\\
+    (0.482113) vcan0 210 [1] 00 \hfill lamp off\\
+    (0.964226) vcan0 210 [1] 01 \hfill lamp on
+  \end{terminal}
+  \begin{exampleblock}{Try it}
+    A virtual bus needs no hardware: \texttt{ip link add dev vcan0 type vcan}
+  \end{exampleblock}
+\end{frame}
+
+\windowicon{notepad}
+\begin{frame}[fragile]{The checksum in eight lines}
+\begin{notepad}{crc15.py}
+\begin{lstlisting}[language=Python]
+def crc15(bits):
+    """Checksum of a CAN frame, polynomial 0x4599."""
+    crc = 0
+    for bit in bits:
+        top = (crc >> 14) & 1
+        crc = (crc << 1) & 0x7FFF
+        if bit != top:
+            crc ^= 0x4599
+    return crc
+\end{lstlisting}
+\end{notepad}
+\end{frame}
+
+\windowicon{chart}
+\begin{frame}{How long does the lamp wait}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \begin{field}[boxsep=0.4mm,left=0.5mm,right=0.5mm]
+        \begin{tikzpicture}
+          \begin{axis}[desktop95,width=\linewidth,height=52mm,xlabel={data bytes},ylabel={time in microseconds},xmin=0,xmax=8,ymin=0,ymax=290,ymajorgrids,legend pos=south east]
+            \addplot+[mark=square*,mark size=1.4pt,domain=0:8,samples=9] {(47+8*x+floor((34+8*x-1)/4))/0.5};\addlegendentry{worst case}
+            \addplot+[mark=square*,mark size=1.4pt,domain=0:8,samples=9] {(47+8*x)/0.5};\addlegendentry{no stuff bits}
+          \end{axis}
+        \end{tikzpicture}
+      \end{field}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \small One frame at 500\,000 bit/s.\par\medskip
+      Five equal bits in a row are followed by an extra opposite bit, so the length depends on the data.\par\medskip
+      Even the longest frame is over in less than \alert{0.3 ms}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{The windows}
+\windowicon{window}
+\begin{frame}{Dialogs and controls}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \begin{dialog}[question]{Body control module}{Yes,No}
+        Do you want to switch the lamp on?
+      \end{dialog}
+      \begin{dialog}[error]{CAN}{OK}
+        Nobody acknowledged the frame.
+      \end{dialog}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \small
+      \checked Low beam\par\smallskip \unchecked High beam\par\smallskip \checked Fog lamp\par\bigskip
+      Sending frames\par\smallskip \progress[55mm]{0.7}\par\bigskip
+      \button{Send}\hskip2mm\button[pressed]{Hold}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Overlays work as usual}
+  \begin{enumerate}
+    \item<1-> the switch closes
+    \item<2-> its module sends a frame
+    \item<3-> the lamp module reads the frame and closes the circuit
+  \end{enumerate}
+  \begin{block}{A block is a small window}<3->
+    \menupath{Start,Programs,Lamp} \hfill \pixelicon[16]{lamp}
+  \end{block}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  \foreach \n [count=\i] in \pixelicons {\ifnum\i<41 \desktopicon{\n}{\n}\hskip0.6mm\pgfmathtruncatemacro{\m}{mod(\i,10)}\ifnum\m=0 \par\vskip1.6mm\fi\fi}
+\end{frame}
+
+\shutdown{It is now safe to ask questions.}
+\end{document}

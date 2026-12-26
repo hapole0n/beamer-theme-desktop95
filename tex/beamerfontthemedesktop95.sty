@@ -1,0 +1,24 @@
+% Fonts of the desktop95 theme. XeLaTeX and LuaLaTeX load the files from the folder fonts, pdfLaTeX takes the nearest standard fonts.
+\ProvidesPackage{beamerfontthemedesktop95}[2026/12/26 v1.0.0 desktop95 fonts]
+\RequirePackage{iftex}
+\providecommand{\dnffontpath}{fonts/}
+\ifpdftex
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[scaled=0.95]{helvet}
+  \renewcommand{\ttdefault}{pcr}
+  \newcommand{\dnfpixel}{\ttfamily}
+\else
+  \RequirePackage{fontspec}
+  \setsansfont{LiberationSans}[Path=\dnffontpath,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+  \setmonofont{LiberationMono}[Path=\dnffontpath,Extension=.ttf,Scale=0.92,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
+  \newfontfamily\dnfpixel{VT323}[Path=\dnffontpath,Extension=.ttf,UprightFont=*-Regular,Scale=1.12]
+\fi
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{author}{size=\normalsize,series=\bfseries}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{frametitle}{series=\bfseries,size=\small}
+\setbeamerfont{caption}{size=\footnotesize}
+\setbeamerfont{footnote}{size=\scriptsize}
+\setbeamerfont{section in head/foot}{size=\footnotesize}

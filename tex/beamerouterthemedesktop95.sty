@@ -1,0 +1,111 @@
+% Desktop, one window per slide, task bar.
+\ProvidesPackage{beamerouterthemedesktop95}[2026/12/26 v1.0.0 desktop95 windows and task bar]
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+% ---- pixels: every edge is made of filled polygons, so corners stay sharp ----
+\newlength{\dnfpx}\setlength{\dnfpx}{0.35mm}
+\newlength{\dnfbarheight}\setlength{\dnfbarheight}{8.2mm}
+\newlength{\dnftitleheight}\setlength{\dnftitleheight}{5.6mm}
+\newlength{\dnfmenuheight}\setlength{\dnfmenuheight}{5.4mm}
+\newlength{\dnfmargin}\setlength{\dnfmargin}{2.8mm}
+
+% one line of an edge: {x0,y0}{x1,y1}{colour top left}{colour bottom right}
+\newcommand{\dnfline}[4]{%
+  \fill[#3] let \p1=(#1),\p2=(#2) in (\x1,\y1) -- (\x1,\y2) -- (\x2,\y2) -- (\x2-\dnfpx,\y2-\dnfpx) -- (\x1+\dnfpx,\y2-\dnfpx) -- (\x1+\dnfpx,\y1+\dnfpx) -- cycle;
+  \fill[#4] let \p1=(#1),\p2=(#2) in (\x1,\y1) -- (\x2,\y1) -- (\x2,\y2) -- (\x2-\dnfpx,\y2-\dnfpx) -- (\x2-\dnfpx,\y1+\dnfpx) -- (\x1+\dnfpx,\y1+\dnfpx) -- cycle;}
+% raised and sunken fields: [fill]{south west}{north east}
+\newcommand{\dnfraised}[3][dnfface]{\fill[#1] (#2) rectangle (#3);
+  \dnfline{#2}{#3}{dnfwhite}{dnfblack}\dnfline{$(#2)+(\dnfpx,\dnfpx)$}{$(#3)-(\dnfpx,\dnfpx)$}{dnflight}{dnfshadow}}
+\newcommand{\dnfsunken}[3][dnffield]{\fill[#1] (#2) rectangle (#3);
+  \dnfline{#2}{#3}{dnfshadow}{dnfwhite}\dnfline{$(#2)+(\dnfpx,\dnfpx)$}{$(#3)-(\dnfpx,\dnfpx)$}{dnfblack}{dnflight}}
+\newcommand{\dnfpressed}[3][dnflight]{\fill[#1] (#2) rectangle (#3);
+  \dnfline{#2}{#3}{dnfblack}{dnfwhite}\dnfline{$(#2)+(\dnfpx,\dnfpx)$}{$(#3)-(\dnfpx,\dnfpx)$}{dnfshadow}{dnflight}}
+\newcommand{\dnfthin}[3][dnfface]{\fill[#1] (#2) rectangle (#3);\dnfline{#2}{#3}{dnfshadow}{dnfwhite}}
+
+% signs of the three buttons of a window, on a grid of 16 by 14 pixels
+\@namedef{dnf@glyph@close}{\foreach \i in {0,...,6}{\fill[dnfblack] (4+\i,10-\i) rectangle ++(2,1);\fill[dnfblack] (10-\i,10-\i) rectangle ++(2,1);}}
+\@namedef{dnf@glyph@max}{\fill[dnfblack] (3,3) rectangle (12,12);\fill[dnfface] (4,4) rectangle (11,10);}
+\@namedef{dnf@glyph@min}{\fill[dnfblack] (4,3) rectangle (10,5);}
+
+% ---- the parts of the screen ----
+\newif\ifdnf@taskbar\dnf@taskbartrue
+\newif\ifdnf@menu\dnf@menufalse
+\newif\ifdnf@progress\dnf@progresstrue
+\newcommand{\dnf@icon}{window}
+\newcommand{\dnf@start}{Start}
+\newcommand{\dnf@starticon}{start}
+\newcommand{\dnfstart}[2][start]{\renewcommand{\dnf@start}{#2}\renewcommand{\dnf@starticon}{#1}}
+\newcommand{\windowicon}[1]{\gdef\dnf@icon{#1}}
+\providecommand{\pixelicon}[2][16]{}
+\newcommand{\dnf@safeicon}[2][16]{\ifcsname dnf@icon@#2\endcsname\pixelicon[#1]{#2}\fi}
+
+\newcommand{\dnf@window}{% the window of the slide
+  \coordinate (sw) at (\dnfmargin,\dnf@bottom);
+  \coordinate (ne) at (\paperwidth-\dnfmargin,\paperheight-0.75\dnfmargin);
+  \dnfraised{sw}{ne}
+  \coordinate (tne) at ($(ne)-(3\dnfpx,3\dnfpx)$);
+  \fill[dnfbar] let \p1=(sw),\p2=(tne) in (\x1+3\dnfpx,\y2-\dnftitleheight) rectangle (\p2);
+  \path let \p1=(sw),\p2=(tne) in coordinate (tsw) at (\x1+3\dnfpx,\y2-\dnftitleheight);
+  \node[inner sep=0,anchor=west] at ($(tsw)+(0.8mm,0.5\dnftitleheight)$) {\dnf@safeicon[16]{\dnf@icon}};
+  \node[inner sep=0,anchor=west,text=dnfbartext,font=\usebeamerfont{frametitle}] at ($(tsw)+(7.6mm,0.5\dnftitleheight)$) {\strut\dnf@frametitle};
+  \path let \p1=(tne) in coordinate (b1) at (\x1-17.6\dnfpx,\y1-15\dnfpx) coordinate (b2) at (\x1-35.6\dnfpx,\y1-15\dnfpx) coordinate (b3) at (\x1-51.6\dnfpx,\y1-15\dnfpx);
+  \foreach \c/\g in {b1/close,b2/max,b3/min}{\begin{scope}[shift={(\c)}]\begin{scope}[x=\dnfpx,y=\dnfpx]\dnfraised{0,0}{16,14}\csname dnf@glyph@\g\endcsname\end{scope}\end{scope}}}
+\newcommand{\dnf@frametitle}{\ifx\insertframetitle\@empty\insertshorttitle\else\insertframetitle\fi}
+\newlength{\dnf@bottom}\newlength{\dnf@top}
+\AtBeginDocument{%
+  \ifdnf@taskbar\setlength{\dnf@bottom}{\dimexpr\dnfbarheight+0.6\dnfmargin\relax}\else\setlength{\dnf@bottom}{0.75\dnfmargin}\fi
+  \setlength{\dnf@top}{\dimexpr 0.75\dnfmargin+\dnftitleheight+4\dnfpx\relax}}
+
+\newcommand{\dnf@drawbar}{% task bar
+  \fill[dnfface] (0,0) rectangle (\paperwidth,\dnfbarheight);
+  \fill[dnflight] (0,\dnfbarheight-\dnfpx) rectangle (\paperwidth,\dnfbarheight);
+  \fill[dnfwhite] (0,\dnfbarheight-2\dnfpx) rectangle (\paperwidth,\dnfbarheight-\dnfpx);
+  \node[inner sep=0,anchor=west,font=\bfseries\footnotesize,text=dnfink] (st) at (7.6mm,0.44\dnfbarheight) {\strut\dnf@start};
+  \path let \p1=(st.east) in \pgfextra{\xdef\dnf@sx{\x1}};
+  \dnfraised{1mm,1mm}{\dnf@sx+1.6mm,\dnfbarheight-1.3mm}
+  \node[inner sep=0,anchor=west,font=\bfseries\footnotesize,text=dnfink] at (7.6mm,0.44\dnfbarheight) {\strut\dnf@start};
+  \node[inner sep=0,anchor=west] at (1.6mm,0.45\dnfbarheight) {\dnf@safeicon[16]{\dnf@starticon}};
+  % tray: progress in blocks and the number of the slide
+  \pgfmathsetlengthmacro{\dnf@tray}{\ifdnf@progress 41mm\else 17mm\fi}
+  \dnfthin{\paperwidth-\dnf@tray-1mm,1mm}{\paperwidth-1mm,\dnfbarheight-1.3mm}
+  \node[inner sep=0,anchor=east,font=\footnotesize,text=dnfink] at (\paperwidth-2.6mm,0.44\dnfbarheight) {\strut\insertframenumber/\inserttotalframenumber};
+  \ifdnf@progress
+    \pgfmathtruncatemacro{\dnf@done}{round(12*\insertframenumber/max(1,\inserttotalframenumber))}
+    \foreach \i in {1,...,12}{\ifnum\i>\dnf@done\relax\else\fill[dnfbar] (\paperwidth-41.4mm+\i*2.15mm-2.15mm+1.2mm,2.2mm) rectangle ++(1.6mm,\dnfbarheight-4.7mm);\fi}
+  \fi
+  % open programs: the talk (pressed) and its author
+  \pgfmathsetlengthmacro{\dnf@room}{min(56mm,(\paperwidth-\dnf@tray-\dnf@sx-8mm)/2)}
+  \dnfpressed{\dnf@sx+3.4mm,1mm}{\dnf@sx+3.4mm+\dnf@room,\dnfbarheight-1.3mm}
+  \dnf@task{\dnf@sx+3.4mm}{\dnf@room}{\bfseries\insertshorttitle}{slides}
+  \dnfraised{\dnf@sx+4.6mm+\dnf@room,1mm}{\dnf@sx+4.6mm+2*\dnf@room,\dnfbarheight-1.3mm}
+  \dnf@task{\dnf@sx+4.6mm+\dnf@room}{\dnf@room}{\insertshortauthor}{user}}
+\newcommand{\dnf@task}[4]{%
+  \node[inner sep=0,anchor=west] at (#1+0.9mm,0.45\dnfbarheight) {\dnf@safeicon[16]{#4}};
+  \begin{scope}\clip (#1,0) rectangle (#1+#2-1.4mm,\dnfbarheight);
+    \node[inner sep=0,anchor=west,font=\footnotesize,text=dnfink] at (#1+7.4mm,0.44\dnfbarheight) {\strut #3};\end{scope}}
+
+\defbeamertemplate*{background}{desktop95}{%
+  \begin{tikzpicture}[x=1pt,y=1pt]
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \ifbeamer@plainframe\else\dnf@window\fi
+    \ifdnf@taskbar\ifbeamer@plainframe\else\dnf@drawbar\fi\fi
+  \end{tikzpicture}}
+\defbeamertemplate*{background canvas}{desktop95}{\usebeamercolor*{background canvas}\color{bg}\rule{\paperwidth}{\paperheight}}
+
+% space for the title bar, the menu and the task bar
+\defbeamertemplate*{headline}{desktop95}{%
+  \vbox to \dimexpr\dnf@top+\ifdnf@menu\dnfmenuheight\else 1.2mm\fi\relax{%
+    \vskip\dnf@top
+    \ifdnf@menu\hbox to\paperwidth{\hskip\dimexpr\dnfmargin+2.6mm\relax\usebeamerfont{section in head/foot}\dnf@sections\hfil}\fi\vss}}
+\defbeamertemplate*{frametitle}{desktop95}{\vskip-1.2ex}
+\defbeamertemplate*{footline}{desktop95}{\vbox to \dimexpr\dnf@bottom+1.4mm\relax{\vss}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=\dimexpr\dnfmargin+3.4mm\relax,text margin right=\dimexpr\dnfmargin+3.4mm\relax}
+
+% the menu bar shows the sections, the current one is selected
+\newcommand{\dnf@sections}{%
+  \setbeamertemplate{section in head/foot}{\colorbox{dnfbar}{\textcolor{dnfbartext}{\strut\insertsectionhead}}\hskip2.4mm}%
+  \setbeamertemplate{section in head/foot shaded}{\hskip\fboxsep\strut\insertsectionhead\hskip\fboxsep\hskip2.4mm}%
+  \fboxsep=0.7mm\insertsectionnavigationhorizontal{0.86\paperwidth}{}{\hskip0pt plus1filll}}
+
