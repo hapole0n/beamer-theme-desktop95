@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0, 2026-12-26
+
+- Four colour schemes: `scheme=teal|plum|dark|amber`. `\dnfusescheme` changes the scheme between two slides, `\dnfscheme` makes a new one.
+- Darker red and green, a lighter blue in the dark scheme: letters have a contrast of at least 4.5.
+- A groove under the menu, titles of small windows stand in the middle of their bars, long titles get smaller letters.
+- The buttons of a dialog no longer touch the sign.
+- Six more icons: cebularz, humanoid, capybara, cup, moon, clock.
+- Second example talk, gallery made from the code in the readme, archive for Overleaf, new films.
+- Tests for the schemes, for 4:3 and 16:10, for long titles, the gallery and the archive.
+
 ## 1.0.0, 2026-12-26
 
 - Theme written again as five style files: colours, fonts, windows, controls, icons.
