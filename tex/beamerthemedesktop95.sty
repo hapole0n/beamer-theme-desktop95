@@ -1,0 +1,30 @@
+% desktop95, a beamer theme that looks like a computer desktop from the middle of the nineties.
+% Options: taskbar=true|false, menu=true|false, progress=true|false, desk=<colour>, bar=<colour>, dark, fontpath=<folder/>
+\ProvidesPackage{beamerthemedesktop95}[2026/12/26 v1.0.0 desktop95 theme]
+\RequirePackage{pgfopts}
+\newif\ifdnf@opt@taskbar\dnf@opt@taskbartrue
+\newif\ifdnf@opt@menu
+\newif\ifdnf@opt@progress\dnf@opt@progresstrue
+\newif\ifdnf@opt@dark
+\pgfkeys{/dnf/.cd,taskbar/.is if=dnf@opt@taskbar,menu/.is if=dnf@opt@menu,progress/.is if=dnf@opt@progress,dark/.is if=dnf@opt@dark,dark/.default=true,
+  desk/.store in=\dnf@opt@desk,bar/.store in=\dnf@opt@bar,fontpath/.store in=\dnffontpath}
+\ProcessPgfOptions{/dnf}
+\mode<presentation>
+\usecolortheme{desktop95}
+\ifdnf@opt@dark
+  \definecolor{dnfdesk}{RGB}{16,20,34}\definecolor{dnfface}{RGB}{58,62,74}\definecolor{dnflight}{RGB}{78,83,98}\definecolor{dnfshadow}{RGB}{34,37,46}
+  \definecolor{dnfwhite}{RGB}{112,118,136}\definecolor{dnfblack}{RGB}{8,9,13}\definecolor{dnfbar}{RGB}{96,150,255}\definecolor{dnfbartext}{RGB}{8,12,24}
+  \definecolor{dnfink}{RGB}{236,238,244}\definecolor{dnffield}{RGB}{26,29,38}\definecolor{dnfred}{RGB}{255,120,110}\definecolor{dnfgreen}{RGB}{110,220,140}
+  \definecolor{dnfblue}{RGB}{96,150,255}\definecolor{dnftip}{RGB}{44,48,60}
+\fi
+\ifdefined\dnf@opt@desk\colorlet{dnfdesk}{\dnf@opt@desk}\fi
+\ifdefined\dnf@opt@bar\colorlet{dnfbar}{\dnf@opt@bar}\fi
+\usefonttheme{desktop95}
+\useoutertheme{desktop95}
+\RequirePackage{desktop95icons}
+\useinnertheme{desktop95}
+\ifdnf@opt@taskbar\dnf@taskbartrue\else\dnf@taskbarfalse\fi
+\ifdnf@opt@menu\dnf@menutrue\else\dnf@menufalse\fi
+\ifdnf@opt@progress\dnf@progresstrue\else\dnf@progressfalse\fi
+\dnfstart[window]{Start}
+\mode<all>

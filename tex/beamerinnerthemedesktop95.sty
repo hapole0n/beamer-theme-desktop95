@@ -1,0 +1,120 @@
+% Things inside a window: lists, blocks as small windows, dialogs, terminal, notepad, tabs, buttons.
+\ProvidesPackage{beamerinnerthemedesktop95}[2026/12/26 v1.0.0 desktop95 controls]
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+\RequirePackage{listings}
+
+% ---- lists ----
+\newcommand{\dnfsquare}[2]{\raisebox{#2}{\color{dnfbar}\rule{#1}{#1}}}
+\defbeamertemplate*{itemize item}{desktop95}{\dnfsquare{1.5mm}{0.25mm}}
+\defbeamertemplate*{itemize subitem}{desktop95}{\dnfsquare{1.1mm}{0.3mm}}
+\defbeamertemplate*{itemize subsubitem}{desktop95}{-}
+\defbeamertemplate*{enumerate item}{desktop95}{{\color{dnfbar}\bfseries\insertenumlabel.}}
+\defbeamertemplate*{enumerate subitem}{desktop95}{{\color{dnfbar}\insertsubenumlabel)}}
+\setlength{\leftmargini}{1.45em}
+\setlength{\leftmarginii}{1.3em}
+\defbeamertemplate*{section in toc}{desktop95}{\leavevmode\pixelicon[16]{folder}\hskip1.6mm\inserttocsection\par}
+\defbeamertemplate*{subsection in toc}{desktop95}{\leavevmode\hskip8mm\pixelicon[16]{notepad}\hskip1.6mm\inserttocsubsection\par}
+\defbeamertemplate*{bibliography item}{desktop95}{\pixelicon[16]{notepad}}
+\defbeamertemplate*{caption}{desktop95}{\insertcaption}
+
+% ---- small windows ----
+\newcommand{\dnf@lines}{%
+  \dnfline{frame.south west}{frame.north east}{dnfwhite}{dnfblack}%
+  \dnfline{$(frame.south west)+(\dnfpx,\dnfpx)$}{$(frame.north east)-(\dnfpx,\dnfpx)$}{dnflight}{dnfshadow}}
+\newcommand{\dnf@linesin}{%
+  \dnfline{frame.south west}{frame.north east}{dnfshadow}{dnfwhite}%
+  \dnfline{$(frame.south west)+(\dnfpx,\dnfpx)$}{$(frame.north east)-(\dnfpx,\dnfpx)$}{dnfblack}{dnflight}}
+\tcbset{
+  dnf base/.style={enhanced jigsaw,sharp corners,boxrule=0pt,frame hidden,opacityback=1,colback=dnfface,coltext=dnfink,parbox=false,
+    left=1.8mm,right=1.8mm,top=1.3mm,bottom=1.5mm,boxsep=0.5mm,before skip=1.4mm,after skip=1.6mm},
+  dnf window/.style={dnf base,toptitle=1.45mm,bottomtitle=0.75mm,lefttitle=1.5mm,righttitle=8mm,titlerule=0pt,coltitle=dnfbartext,fonttitle=\bfseries\footnotesize,
+    top=1.6mm,colbacktitle=dnfface,
+    underlay={\begin{tcbclipinterior}\end{tcbclipinterior}%
+      \dnf@lines
+      \fill[dnfbar] ($(title.south west)+(3\dnfpx,0)$) rectangle ($(title.north east)-(3\dnfpx,3\dnfpx)$);
+      \path let \p1=($(title.south east)+(-18\dnfpx,0)$),\p2=(title.north) in coordinate (dnfb) at (\x1,{(\y1+\y2-3\dnfpx)/2-6\dnfpx});
+      \begin{scope}[shift={(dnfb)},x=0.86\dnfpx,y=0.86\dnfpx]\dnfraised{0,0}{16,14}\@nameuse{dnf@glyph@close}\end{scope}}},
+  dnf field/.style={dnf base,colback=dnffield,underlay={\dnf@linesin},boxsep=0.9mm},
+}
+\newcommand{\dnftitleicon}[1]{\ifcsname dnf@icon@#1\endcsname\pixelicon[13]{#1}\hskip1.2mm\fi}
+
+% \begin{window}[icon=...,options of tcolorbox]{title}
+\newtcolorbox{window}[2][]{dnf window,title={\strut #2},#1}
+\newtcolorbox{field}[1][]{dnf field,#1}
+\newtcolorbox{notepad}[2][]{dnf window,colback=dnffield,title={\dnftitleicon{notepad}\strut #2},fontupper=\ttfamily\footnotesize,#1}
+\newtcolorbox{terminal}[2][]{dnf window,colback=black,coltext=dnfphosphor,title={\dnftitleicon{term}\strut #2},fontupper=\dnfpixel\normalsize,left=2.2mm,#1}
+
+% blocks of beamer
+\defbeamertemplate*{block begin}{desktop95}{\begin{window}{\insertblocktitle}\usebeamerfont{block body}}
+\defbeamertemplate*{block end}{desktop95}{\end{window}}
+\defbeamertemplate*{block alerted begin}{desktop95}{\begin{dnf@message}{warning}{\insertblocktitle}}
+\defbeamertemplate*{block alerted end}{desktop95}{\end{dnf@message}}
+\defbeamertemplate*{block example begin}{desktop95}{\begin{dnf@message}{info}{\insertblocktitle}}
+\defbeamertemplate*{block example end}{desktop95}{\end{dnf@message}}
+
+% message with a big icon on the left; dialog has buttons
+\newtcolorbox{dnf@message}[3][]{dnf window,title={\strut #3},leftupper=14.5mm,top=2.2mm,bottom=1.6mm,valign=center,height from=21mm to 80mm,before upper={\raggedright},
+  overlay={\node[inner sep=0,anchor=west] at ($(interior.west)+(2.6mm,0)$) {\pixelicon[32]{#2}};},#1}
+% \begin{dialog}[icon]{title}{button,button}
+\newenvironment{dialog}[3][info]{%
+  \gdef\dnf@buttons{#3}\begin{dnf@message}[height from=30mm to 80mm]{#1}{#2}}{%
+  \par\vskip3.2mm{\hskip-13mm\hfil\foreach \b in \dnf@buttons {\button{\b}\hskip1.8mm}\hfil\null\par}\end{dnf@message}}
+
+% ---- controls ----
+\newcommand{\button}[2][raised]{%
+  \begin{tikzpicture}[baseline=(b.base)]
+    \node[inner xsep=3.2mm,inner ysep=1.1mm,font=\footnotesize,minimum width=14mm,outer sep=0] (b) {\strut\smash{#2}};
+    \csname dnf#1\endcsname{b.south west}{b.north east}
+    \node[inner xsep=3.2mm,inner ysep=1.1mm,font=\footnotesize,minimum width=14mm,outer sep=0] {\strut\smash{#2}};
+  \end{tikzpicture}}
+\newcommand{\dnf@box}[1]{\begin{tikzpicture}[baseline=0.55mm]\dnfsunken{0,0}{12\dnfpx,12\dnfpx}#1\end{tikzpicture}}
+\newcommand{\checked}{\dnf@box{\begin{scope}[x=\dnfpx,y=\dnfpx]\foreach \x/\y in {3/5,4/4,5/3,6/4,7/5,8/6}{\fill[dnfink] (\x,\y) rectangle ++(1,2.4);}\end{scope}}\hskip1.4mm\ignorespaces}
+\newcommand{\unchecked}{\dnf@box{}\hskip1.4mm\ignorespaces}
+\newcommand{\progress}[2][60mm]{%
+  \begin{tikzpicture}[baseline=1.1mm]
+    \dnfsunken{0,0}{#1,4.6mm}
+    \pgfmathtruncatemacro{\dnf@n}{floor((#1-2mm)/2.6mm)}\pgfmathtruncatemacro{\dnf@k}{round(#2*\dnf@n)}
+    \ifnum\dnf@k>0\foreach \i in {1,...,\dnf@k}{\fill[dnfbar] (2.6mm*\i-1.55mm,1mm) rectangle ++(2mm,2.6mm);}\fi
+  \end{tikzpicture}}
+\newcommand{\menupath}[1]{\foreach \m [count=\i] in {#1}{\ifnum\i>1\hskip0.8mm\raisebox{0.15ex}{\footnotesize$\triangleright$}\hskip0.8mm\fi\textbf{\m}}}
+\newcommand{\desktopicon}[3][white]{% colour of the label, name, label
+  \begin{tikzpicture}[baseline=(i.south)]\useasboundingbox (-7mm,-9.5mm) rectangle (7mm,6.5mm);\node[inner sep=0] (i) {\pixelicon[32]{#2}};
+    \node[anchor=north,font=\scriptsize,text=#1,align=center,inner sep=1mm] at (i.south) {#3};\end{tikzpicture}}
+
+% ---- program listings ----
+\lstdefinestyle{desktop95}{basicstyle=\ttfamily\scriptsize,keywordstyle=\color{dnfbar}\bfseries,commentstyle=\color{dnfgreen},stringstyle=\color{dnfred},
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,aboveskip=0pt,belowskip=0pt,numbers=none}
+\lstset{style=desktop95}
+
+% ---- charts: put "desktop95" into the options of a pgfplots axis ----
+\AtBeginDocument{\@ifpackageloaded{pgfplots}{%
+  \pgfplotscreateplotcyclelist{desktop95}{dnfblue,dnfred,dnfgreen,dnfgold!80!black,dnfshadow,dnfbar}%
+  \pgfplotsset{desktop95/.style={cycle list name=desktop95,axis background/.style={fill=dnffield},axis line style={dnfink,line width=0.35mm},
+    tick style={dnfink},grid style={dnflight},legend style={fill=dnftip,draw=dnfink,font=\scriptsize},label style={font=\footnotesize},tick label style={font=\scriptsize,/pgf/number format/assume math mode=true},
+    every axis plot/.append style={line width=0.5mm}}}}{}}
+
+% ---- first and last slide ----
+\defbeamertemplate*{title page}{desktop95}{%
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.27\textwidth}\centering
+      \begin{tikzpicture}\dnfsunken[dnfdesk]{0,0}{32mm,44mm}\node at (16mm,22mm) {\ifx\inserttitlegraphic\@empty\pixelicon[72]{\dnf@titleicon}\else\inserttitlegraphic\fi};\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.7\textwidth}\raggedright
+      {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+      \ifx\insertsubtitle\@empty\else\vskip1.6mm{\usebeamerfont{subtitle}\insertsubtitle\par}\fi
+      \vskip4mm{\usebeamerfont{author}\insertauthor\par}
+      \vskip0.6mm{\usebeamerfont{institute}\insertinstitute\par}
+      \vskip0.6mm{\usebeamerfont{date}\insertdate\par}
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  {\color{dnfshadow}\hrule height\dnfpx}{\color{dnfwhite}\hrule height\dnfpx}
+  \vskip2.4mm
+  \hfill\button{< Back}\hskip0mm\button{Next >}\hskip3mm\button{Cancel}\hskip1mm
+  \vfill}
+\newcommand{\dnf@titleicon}{slides}
+\newcommand{\titleicon}[1]{\renewcommand{\dnf@titleicon}{#1}}
+\newcommand{\shutdown}[1]{{\setbeamercolor{background canvas}{bg=black}%
+  \begin{frame}[plain,noframenumbering]\vfill\centering{\dnfpixel\fontsize{24}{28}\selectfont\color{orange}#1\par}\vfill\end{frame}}}
