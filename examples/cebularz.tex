@@ -1,0 +1,76 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage{pgfplots}
+\usetheme[menu]{desktop95}
+\title{The cebularz}
+\subtitle{Onion bread from Lublin}
+\author{Oleh Kropyva}
+\date{Lublin, 2026}
+\titleicon{cebularz}
+\begin{document}
+\begin{frame}{Setup}
+  \titlepage %@
+\end{frame}
+
+\section{Dough}
+\windowicon{notepad}
+\begin{frame}{Shopping list}
+ \begin{columns}[c]
+  \begin{column}{.5\textwidth}
+   \begin{itemize}
+    \item flour, water, yeast %@
+    \item onion, poppy seeds %@
+   \end{itemize}
+  \end{column}
+  \begin{column}{.48\textwidth}
+   \begin{alertblock}{Onion}
+    It will make you cry. %@
+   \end{alertblock}
+  \end{column}
+ \end{columns}
+\end{frame}
+
+\section{Oven}
+\windowicon{term}
+\begin{frame}{Baking}
+ \begin{terminal}{oven}
+  \$ bake --temp 220 cebularz\\
+  still pale, wait \\ %@
+  golden at the edges %@
+ \end{terminal}
+ \progress[70mm]{0.8} \hfill
+ \button{Stop} \button[pressed]{Wait} %@
+\end{frame}
+
+\section{Eating}
+\windowicon{clock}
+\begin{frame}{How long do I have to wait}
+ \begin{columns}[c]
+  \begin{column}{.52\textwidth}
+   \begin{tikzpicture}
+    \begin{axis}[desktop95,
+      width=\linewidth, height=48mm,
+      xlabel=minutes, ylabel=degrees C]
+     \addplot+[domain=0:30,mark=none]
+       {22 + 70*exp(-x/9)}; %@
+    \end{axis}
+   \end{tikzpicture}
+  \end{column}
+  \begin{column}{.46\textwidth}
+   \begin{dialog}[question]{Oven}{Yes,No}
+    Eat it now? %@
+   \end{dialog}
+  \end{column}
+ \end{columns}
+\end{frame}
+
+\windowicon{capybara}
+\begin{frame}{Guests}
+ \centering
+ \pixelicon[100]{capybara} %@
+ \begin{exampleblock}{Capybara}
+  Did not cry. Took two. %@
+ \end{exampleblock}
+\end{frame}
+
+\shutdown{It is now safe to eat.} %@
+\end{document}

@@ -5,7 +5,7 @@
 \subtitle{A beamer theme from the middle of the nineties}
 \author{Oleh Kropyva}
 \institute{github.com/hapole0n/beamer-theme-desktop95}
-\date{Version 1.0.0, December 2026}
+\date{Version 1.1.0, December 2026}
 \newcommand{\cs}[1]{\texttt{\textbackslash #1}}
 \newcommand{\env}[1]{\texttt{#1}}
 \begin{document}
@@ -40,13 +40,14 @@
 \texttt{menu} & off & sections of the talk as a menu under the title bar \\
 \texttt{taskbar=false} & on & no task bar, more room for the window \\
 \texttt{progress=false} & on & only the number of the slide in the corner \\
-\texttt{dark} & off & dark windows \\
+\texttt{scheme=<name>} & \texttt{teal} & table of colours: \texttt{teal}, \texttt{plum}, \texttt{dark}, \texttt{amber} \\
+\texttt{dark} & off & the same as \texttt{scheme=dark} \\
 \texttt{desk=<colour>} & teal & colour of the desktop, any xcolor expression \\
 \texttt{bar=<colour>} & navy & colour of the title bars and of the accents \\
 \texttt{fontpath=<folder/>} & \texttt{fonts/} & where the font files are \\
 \end{tabular}
 \end{field}
-\small Both proportions work: \texttt{aspectratio=169} and \texttt{aspectratio=43}.
+\small Tested proportions: \texttt{aspectratio=169}, \texttt{1610} and \texttt{43}.
 \end{frame}
 
 \section{Windows}
@@ -106,13 +107,13 @@
 \windowicon{joystick}
 \begin{frame}{Controls}
 \begin{field}\footnotesize
-\renewcommand{\arraystretch}{1.7}
+\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{@{}p{62mm}p{62mm}@{}}
 \cs{button}\texttt{\{OK\}} and \cs{button}\texttt{[pressed]\{Hold\}} & \button{OK} \button[pressed]{Hold} \\
 \cs{checked} and \cs{unchecked} & \checked one \quad \unchecked two \\
 \cs{progress}\texttt{[40mm]\{0.6\}} & \progress[40mm]{0.6} \\
 \cs{menupath}\texttt{\{Start,Programs,Lamp\}} & \menupath{Start,Programs,Lamp} \\
-\cs{pixelicon}\texttt{[16]\{lamp\}}, sizes 16, 32, 64 and others & \pixelicon[16]{lamp} \pixelicon[32]{lamp} \\
+\cs{pixelicon}\texttt{[16]\{lamp\}}, any size & \pixelicon[16]{lamp} \pixelicon[32]{lamp} \\
 \cs{desktopicon}\texttt{[black]\{robot\}\{label\}} & \desktopicon[black]{robot}{label} \\
 \end{tabular}
 \end{field}
@@ -133,10 +134,23 @@
 \end{field}
 \end{frame}
 
+\windowicon{sun}
+\begin{frame}[fragile]{Colours}
+\begin{notepad}{source}
+\begin{lstlisting}[language={[LaTeX]TeX}]
+\usetheme[scheme=amber]{desktop95}   % teal, plum, dark, amber
+\dnfusescheme{dark}                  % another scheme from this slide on
+\dnfscheme{mint}{desk=20,90,70;face=200,214,206;bar=0,96,72}
+\dnfusescheme{mint}                  % what is not named stays as it was
+\end{lstlisting}
+\end{notepad}
+\footnotesize Names of the sixteen colours: \texttt{desk}, \texttt{face}, \texttt{light}, \texttt{shadow}, \texttt{white}, \texttt{black} for the windows and their edges, \texttt{bar}, \texttt{bartext}, \texttt{ink}, \texttt{field}, \texttt{tip} for the content, \texttt{red}, \texttt{green}, \texttt{blue}, \texttt{gold}, \texttt{phosphor} for accents. In your text they are called \texttt{dnfdesk}, \texttt{dnfface} and so on.
+\end{frame}
+
 \section{Icons}
 \begin{frame}[plain]
 \centering
-\foreach \n [count=\i] in \pixelicons {\desktopicon{\n}{\n}\hskip0.6mm\pgfmathtruncatemacro{\m}{mod(\i,10)}\ifnum\m=0 \par\vskip0.4mm\fi}
+\foreach \n [count=\i] in \pixelicons {\desktopicon{\n}{\n}\hskip-0.7mm\pgfmathtruncatemacro{\m}{mod(\i,11)}\ifnum\m=0 \par\vskip0.4mm\fi}
 \end{frame}
 \shutdown{It is now safe to write slides.}
 \end{document}
