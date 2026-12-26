@@ -20,7 +20,7 @@ cd beamer-theme-desktop95
 TEXINPUTS=.:tex//: xelatex examples/cebularz.tex
 ```
 
-Run the last line twice, then the menu and the number of slides are right. For your own talk copy `tex/` and `fonts/` next to your file, start with this and compile it with the same line:
+Run the last line twice, then the menu and the number of slides are right. For your own talk copy `tex/` and `fonts/` next to your file, start with the code below and compile it with the same command:
 
 ```latex
 \documentclass[aspectratio=169]{beamer}

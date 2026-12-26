@@ -20,7 +20,7 @@ cd beamer-theme-desktop95
 TEXINPUTS=.:tex//: xelatex examples/cebularz.tex
 ```
 
-Ostatni wiersz trzeba uruchomić dwa razy, wtedy zgadza się menu i liczba slajdów. Do własnej prezentacji skopiuj `tex/` i `fonts/` obok swojego pliku, zacznij od tego i skompiluj tym samym wierszem:
+Ostatni wiersz trzeba uruchomić dwa razy, wtedy zgadza się menu i liczba slajdów. Do własnej prezentacji skopiuj `tex/` i `fonts/` obok swojego pliku. Zacznij od poniższego kodu i skompiluj go tym samym poleceniem:
 
 ```latex
 \documentclass[aspectratio=169]{beamer}
